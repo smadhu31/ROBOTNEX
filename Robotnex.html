@@ -1,0 +1,4939 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>ROBOTNEX — Think Smart. Code Fast. Conquer Every Maze!</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1228'/%3E%3Crect x='14' y='18' width='36' height='30' rx='10' fill='%231e2c5a' stroke='%2300f0ff' stroke-width='3'/%3E%3Crect x='20' y='26' width='24' height='10' rx='5' fill='%23060a18'/%3E%3Ccircle cx='27' cy='31' r='3' fill='%2300f0ff'/%3E%3Ccircle cx='37' cy='31' r='3' fill='%2300f0ff'/%3E%3Cline x1='32' y1='10' x2='32' y2='18' stroke='%2300f0ff' stroke-width='3'/%3E%3Ccircle cx='32' cy='9' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050814;
+            --bg-2: #0a1026;
+            --panel: rgba(13, 20, 44, 0.84);
+            --panel-solid: #0d142c;
+            --elevated: rgba(24, 35, 74, 0.72);
+            --border: rgba(105, 140, 255, 0.22);
+            --border-strong: rgba(0, 240, 255, 0.45);
+            --ink: #f0f5ff;
+            --mut: #8e9cc8;
+            --gold: #fbbf24;
+            --gold-glow: rgba(251, 191, 36, 0.38);
+            --ok: #10b981;
+            --ok-glow: rgba(16, 185, 129, 0.4);
+            --bad: #f43f5e;
+            --bad-glow: rgba(244, 63, 94, 0.42);
+            --acc: #7c3aed;
+            --acc-2: #d946ef;
+            --cyan: #00f0ff;
+            --cyan-glow: rgba(0, 240, 255, 0.35);
+            --font-display: "Orbitron", "Trebuchet MS", system-ui, sans-serif;
+            --font-body: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+            --font-mono: "JetBrains Mono", ui-monospace, monospace;
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 0;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background-color: #030612;
+            background-image:
+                radial-gradient(circle at 15% 12%, rgba(0, 212, 255, 0.14), transparent 40%),
+                radial-gradient(circle at 85% 24%, rgba(99, 102, 241, 0.16), transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.1), transparent 50%),
+                linear-gradient(rgba(0, 212, 255, 0.028) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.028) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Particle Canvas */
+        canvas#bgParticles {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Ambient subtle orb glow */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 50% 120%, rgba(0, 240, 255, 0.07), transparent 60%);
+            z-index: 0;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 980px;
+            margin: 24px auto 36px;
+            padding: 0 16px;
+        }
+
+        .wrap.hidden {
+            display: none;
+        }
+
+        /* ========================
+           ROBOTNEX COMMERCIAL WEBSITE SHELL
+           ======================== */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .site-nav {
+            position: sticky;
+            top: 0;
+            z-index: 18;
+            width: 100%;
+            background: rgba(4, 8, 22, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+        }
+
+        .nav-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 13px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .nav-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: #ffffff;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .nav-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, rgba(0, 212, 255, 0.22), rgba(37, 99, 235, 0.34));
+            border: 1px solid rgba(0, 212, 255, 0.45);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 18px rgba(0, 212, 255, 0.25);
+        }
+
+        .nav-brand-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #818cf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-family: var(--font-body);
+            line-height: 1.2;
+            background: transparent;
+            border: 1px solid transparent;
+            box-shadow: none;
+            color: #b4c2e6;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #ffffff;
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.28);
+            transform: none;
+            box-shadow: none;
+            filter: none;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .nav-play-btn {
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb 55%, #6366f1);
+            box-shadow: 0 0 22px rgba(14, 165, 233, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-toggle {
+            display: none;
+            padding: 8px 11px;
+            border-radius: 10px;
+            background: rgba(18, 28, 60, 0.85);
+            border: 1px solid var(--border);
+            box-shadow: none;
+            font-size: 18px;
+        }
+
+        .mobile-drawer {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px 22px 18px;
+            border-top: 1px solid rgba(56, 189, 248, 0.12);
+            background: rgba(4, 8, 22, 0.96);
+        }
+
+        .mobile-drawer.open {
+            display: flex;
+        }
+
+        .site-shell {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+
+        .site-shell.hidden {
+            display: none;
+        }
+
+        .site-section {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 72px 22px;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            padding-top: 46px;
+            padding-bottom: 64px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+            gap: 40px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 15px;
+            border-radius: 999px;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            margin-bottom: 18px;
+        }
+
+        .hero-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00d4ff;
+            box-shadow: 0 0 10px #00d4ff;
+            animation: dotPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.45;
+                transform: scale(0.8);
+            }
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(42px, 6.8vw, 76px);
+            font-weight: 900;
+            line-height: 0.98;
+            letter-spacing: 0.06em;
+            margin: 0 0 14px;
+            background: linear-gradient(100deg, #ffffff 0%, #7dd3fc 42%, #00d4ff 72%, #818cf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 6px 28px rgba(0, 212, 255, 0.22));
+        }
+
+        .hero-subtitle-mini {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #38bdf8;
+            margin: 0 0 14px;
+        }
+
+        .hero-tagline {
+            font-size: clamp(19px, 2.5vw, 25px);
+            font-weight: 600;
+            line-height: 1.38;
+            color: #e2ebff;
+            margin: 0 0 14px;
+            max-width: 560px;
+        }
+
+        .hero-desc {
+            color: var(--mut);
+            font-size: 15.5px;
+            line-height: 1.65;
+            margin: 0 0 28px;
+            max-width: 520px;
+        }
+
+        .hero-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .btn-play-hero {
+            position: relative;
+            padding: 17px 34px;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #00d4ff 0%, #2563eb 55%, #6366f1 100%);
+            color: #ffffff;
+            box-shadow: 0 0 34px rgba(0, 212, 255, 0.45), 0 14px 30px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            overflow: hidden;
+        }
+
+        .btn-play-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+            transform: translateX(-100%);
+            animation: btnSheen 3.6s ease-in-out infinite;
+        }
+
+        @keyframes btnSheen {
+
+            0%,
+            60% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(120%);
+            }
+        }
+
+        .btn-play-hero:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 46px rgba(0, 212, 255, 0.65), 0 18px 36px rgba(37, 99, 235, 0.48);
+        }
+
+        .btn-ghost-hero {
+            padding: 16px 24px;
+            border-radius: 999px;
+            background: rgba(15, 23, 52, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            color: #e0f2fe;
+            box-shadow: none;
+            font-size: 14.5px;
+        }
+
+        .btn-ghost-hero:hover:not(:disabled) {
+            background: rgba(24, 38, 82, 0.9);
+            border-color: #00d4ff;
+            box-shadow: 0 0 22px rgba(0, 212, 255, 0.22);
+        }
+
+        .hero-telemetry {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(56, 189, 248, 0.14);
+        }
+
+        .tele-item strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .tele-item span {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--mut);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* 3D-Style Robot Mascot Stage */
+        .mascot-stage {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 390px;
+        }
+
+        .mascot-aura {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.26) 0%, rgba(37, 99, 235, 0.16) 45%, transparent 72%);
+            filter: blur(8px);
+            animation: auraPulse 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes auraPulse {
+            from {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
+
+            to {
+                transform: scale(1.06);
+                opacity: 1;
+            }
+        }
+
+        .mascot-ring {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 1px dashed rgba(0, 212, 255, 0.32);
+            animation: spinSlow 24s linear infinite;
+        }
+
+        .mascot-ring-2 {
+            position: absolute;
+            width: 265px;
+            height: 265px;
+            border-radius: 50%;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-top-color: rgba(0, 212, 255, 0.7);
+            animation: spinSlow 14s linear infinite reverse;
+        }
+
+        .mascot-svg-wrap {
+            position: relative;
+            z-index: 2;
+            width: min(100%, 320px);
+            animation: mascotFloat 3.4s ease-in-out infinite;
+            filter: drop-shadow(0 24px 36px rgba(0, 180, 255, 0.3));
+        }
+
+        @keyframes mascotFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .mascot-eye {
+            transform-origin: center;
+            animation: eyeBlink 5s ease-in-out infinite;
+        }
+
+        @keyframes eyeBlink {
+
+            0%,
+            92%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            96% {
+                transform: scaleY(0.1);
+            }
+        }
+
+        .mascot-wave-arm {
+            transform-origin: 215px 175px;
+            animation: armWave 2.8s ease-in-out infinite;
+        }
+
+        @keyframes armWave {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            50% {
+                transform: rotate(-10deg);
+            }
+        }
+
+        .mascot-chip {
+            position: absolute;
+            z-index: 3;
+            padding: 8px 13px;
+            border-radius: 12px;
+            background: rgba(8, 14, 34, 0.88);
+            border: 1px solid rgba(0, 212, 255, 0.35);
+            backdrop-filter: blur(10px);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #bae6fd;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        }
+
+        .mascot-chip.top-left {
+            top: 28px;
+            left: 6px;
+            animation: chipFloat 3.8s ease-in-out infinite;
+        }
+
+        .mascot-chip.bottom-right {
+            bottom: 34px;
+            right: 4px;
+            border-color: rgba(251, 191, 36, 0.45);
+            color: var(--gold);
+            animation: chipFloat 4.2s ease-in-out infinite reverse;
+        }
+
+        @keyframes chipFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* Section Headings */
+        .section-header-center {
+            text-align: center;
+            max-width: 660px;
+            margin: 0 auto 38px;
+        }
+
+        .section-kicker {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .section-heading {
+            font-family: var(--font-display);
+            font-size: clamp(24px, 3.8vw, 38px);
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            margin: 0 0 12px;
+            color: #ffffff;
+        }
+
+        .section-sub {
+            color: var(--mut);
+            font-size: 15.5px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Game Preview Section (Actual Maze Gameplay Frame) */
+        .preview-window {
+            background: linear-gradient(165deg, rgba(11, 18, 42, 0.92), rgba(6, 10, 24, 0.96));
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 50px rgba(14, 165, 233, 0.12);
+        }
+
+        .preview-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 20px;
+            background: rgba(15, 24, 54, 0.9);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: #93c5fd;
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 7px;
+        }
+
+        .window-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.35);
+        }
+
+        .window-dots span:nth-child(1) {
+            background: #f43f5e;
+        }
+
+        .window-dots span:nth-child(2) {
+            background: #fbbf24;
+        }
+
+        .window-dots span:nth-child(3) {
+            background: #10b981;
+        }
+
+        .preview-body {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 28px;
+            padding: 28px;
+            align-items: center;
+        }
+
+        .preview-maze-box {
+            max-width: 340px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .preview-steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .how-step {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 14px 16px;
+            border-radius: 15px;
+            background: rgba(16, 25, 56, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+        }
+
+        .how-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00d4ff, #2563eb);
+            color: #ffffff;
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .how-step h4 {
+            margin: 0 0 4px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .how-step p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--mut);
+            line-height: 1.45;
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(165deg, rgba(14, 22, 50, 0.88), rgba(7, 11, 26, 0.94));
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 20px;
+            padding: 26px 22px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 18px 40px rgba(0, 180, 255, 0.14);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(0, 212, 255, 0.18), rgba(37, 99, 235, 0.24));
+            border: 1px solid rgba(0, 212, 255, 0.35);
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 10px;
+            color: #ffffff;
+        }
+
+        .feature-card p {
+            margin: 0;
+            color: var(--mut);
+            font-size: 14.5px;
+            line-height: 1.6;
+        }
+
+        /* Level Progression Preview Section */
+        .lp-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .lp-card {
+            background: linear-gradient(160deg, rgba(18, 28, 62, 0.9), rgba(9, 14, 34, 0.96));
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+        }
+
+        .lp-card:hover:not(.locked) {
+            transform: translateY(-4px);
+            border-color: #00d4ff;
+            box-shadow: 0 12px 28px rgba(0, 212, 255, 0.2);
+        }
+
+        .lp-card.active-next {
+            border-color: #00d4ff;
+            background: linear-gradient(160deg, rgba(0, 212, 255, 0.16), rgba(15, 23, 54, 0.95));
+            box-shadow: 0 0 24px rgba(0, 212, 255, 0.22);
+        }
+
+        .lp-card.locked {
+            opacity: 0.48;
+            cursor: not-allowed;
+            border-color: rgba(105, 140, 255, 0.14);
+        }
+
+        .lp-num {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .lp-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 8px 0 6px;
+        }
+
+        .lp-stars {
+            color: var(--gold);
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        .lp-card.locked .lp-stars {
+            color: #475569;
+        }
+
+        .lp-status {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--mut);
+            margin-top: 6px;
+        }
+
+        /* Footer */
+        .site-footer {
+            border-top: 1px solid rgba(56, 189, 248, 0.14);
+            background: rgba(3, 6, 18, 0.85);
+            padding: 34px 22px;
+            margin-top: 24px;
+        }
+
+        .footer-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .footer-links a,
+        .footer-links button {
+            background: none;
+            border: 0;
+            padding: 0;
+            box-shadow: none;
+            color: var(--mut);
+            font-size: 13.5px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover,
+        .footer-links button:hover {
+            color: #38bdf8;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .footer-copy {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* Settings Modal Rows */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            background: rgba(6, 10, 24, 0.72);
+            border: 1px solid rgba(105, 140, 255, 0.2);
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .setting-row strong {
+            display: block;
+            font-size: 14px;
+            color: #ffffff;
+        }
+
+        .setting-row small {
+            color: var(--mut);
+            font-size: 12px;
+        }
+
+        /* First-Time Intro & Interactive Tutorial */
+        .intro-shell {
+            text-align: center;
+            padding: 12px 6px 6px;
+        }
+
+        .intro-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .intro-actions button {
+            min-width: 200px;
+            padding: 15px 24px;
+            border-radius: 999px;
+        }
+
+        .tutorial-banner {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.13), rgba(99, 102, 241, 0.16));
+            border: 1px solid rgba(0, 212, 255, 0.36);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 10px 28px rgba(0, 180, 255, 0.12);
+        }
+
+        .tut-step-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tut-step-badge {
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #00d4ff, #2563eb);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .tut-step-text strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 15px;
+            color: #ffffff;
+        }
+
+        .tut-step-text span {
+            display: block;
+            font-size: 13px;
+            color: #bae6fd;
+            margin-top: 2px;
+        }
+
+        .step-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step-dot {
+            width: 26px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            transition: background 0.25s ease, width 0.25s ease;
+        }
+
+        .step-dot.done {
+            background: var(--ok);
+        }
+
+        .step-dot.active {
+            width: 38px;
+            background: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.7);
+        }
+
+        .tut-highlight {
+            position: relative;
+            box-shadow: 0 0 0 2px #00d4ff, 0 0 26px rgba(0, 212, 255, 0.42) !important;
+            border-radius: 16px;
+            animation: tutPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes tutPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 2px #00d4ff, 0 0 18px rgba(0, 212, 255, 0.35);
+            }
+
+            50% {
+                box-shadow: 0 0 0 4px #38bdf8, 0 0 32px rgba(0, 212, 255, 0.68);
+            }
+        }
+
+        .wrap.narrow {
+            max-width: 640px;
+        }
+
+        /* Top App Header */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        .logo-lockup {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .logo-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, rgba(0, 240, 255, 0.18), rgba(124, 58, 237, 0.28));
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.18);
+            flex-shrink: 0;
+        }
+
+        .title-group h1 {
+            font-family: var(--font-display);
+            font-size: clamp(17px, 3.2vw, 26px);
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            margin: 0;
+            line-height: 1.1;
+            background: linear-gradient(92deg, #ffffff 0%, var(--cyan) 48%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .title-group .sub {
+            margin: 3px 0 0;
+            color: var(--mut);
+            font-size: 12.5px;
+            letter-spacing: 0.02em;
+            text-align: left;
+        }
+
+        /* Sound Pill */
+        .sound-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: rgba(18, 28, 60, 0.85);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+            transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .sound-btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--cyan);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+        }
+
+        .sound-btn.muted {
+            color: var(--mut);
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+
+        /* Main Glass Card */
+        .card {
+            position: relative;
+            background: var(--panel);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            animation: cardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--acc-2), transparent);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.99);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Buttons */
+        button {
+            font-family: var(--font-body);
+            border: 0;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #ffffff;
+            cursor: pointer;
+            background: linear-gradient(135deg, #6366f1 0%, var(--acc) 45%, var(--acc-2) 100%);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(124, 58, 237, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            filter: brightness(1.06);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0) scale(0.97);
+        }
+
+        button:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button.primary-run {
+            background: linear-gradient(135deg, #059669 0%, #10b981 55%, #06b6d4 100%);
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            font-family: var(--font-display);
+            font-size: 13.5px;
+            letter-spacing: 0.08em;
+        }
+
+        button.primary-run:hover:not(:disabled) {
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        button.alt {
+            background: rgba(30, 42, 84, 0.85);
+            border: 1px solid rgba(125, 155, 255, 0.24);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            color: var(--ink);
+        }
+
+        button.alt:hover:not(:disabled) {
+            background: rgba(42, 58, 112, 0.95);
+            border-color: rgba(0, 240, 255, 0.45);
+            box-shadow: 0 6px 18px rgba(0, 240, 255, 0.16);
+        }
+
+        button.back {
+            background: rgba(24, 35, 74, 0.9);
+            border: 1px solid var(--border);
+            padding: 9px 13px;
+            font-size: 15px;
+            border-radius: 11px;
+            box-shadow: none;
+            flex: 0 0 auto;
+        }
+
+        button.loop {
+            background: linear-gradient(135deg, #db2777, #9333ea);
+            box-shadow: 0 5px 16px rgba(217, 70, 239, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        button.danger-btn {
+            background: linear-gradient(135deg, #e11d48, #f43f5e);
+            box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
+        }
+
+        button:focus-visible,
+        .tile:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+        }
+
+        /* Shared Typography */
+        .eyebrow {
+            text-align: center;
+            color: var(--cyan);
+            font-family: var(--font-mono);
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .screen-title {
+            text-align: center;
+            font-family: var(--font-display);
+            font-size: clamp(22px, 4.2vw, 32px);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            margin: 8px 0 6px;
+        }
+
+        .sub-center {
+            text-align: center;
+            color: var(--mut);
+            margin: 0 0 18px;
+            font-size: 14.5px;
+            line-height: 1.5;
+        }
+
+        .tiny {
+            text-align: center;
+            color: var(--mut);
+            font-size: 12.5px;
+            line-height: 1.5;
+            margin: 8px 0 0;
+        }
+
+        /* Home / Login Screen */
+        .hero-stage {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0 4px;
+        }
+
+        .hero-halo {
+            width: 126px;
+            height: 126px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.22) 0%, rgba(124, 58, 237, 0.14) 52%, transparent 72%);
+            display: grid;
+            place-items: center;
+            margin: 10px auto 6px;
+            position: relative;
+        }
+
+        .hero-halo::after {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 1px dashed rgba(0, 240, 255, 0.35);
+            animation: spinSlow 18s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hero-bot {
+            width: 82px;
+            height: 82px;
+            animation: heroFloat 2.8s ease-in-out infinite;
+            filter: drop-shadow(0 10px 18px rgba(0, 240, 255, 0.32));
+        }
+
+        @keyframes heroFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-2deg);
+            }
+
+            50% {
+                transform: translateY(-9px) rotate(3deg);
+            }
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 6px 0 18px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(20, 30, 64, 0.85);
+            border: 1px solid rgba(105, 140, 255, 0.22);
+            font-size: 12px;
+            font-weight: 600;
+            color: #c7d4ff;
+        }
+
+        .pill.gold {
+            border-color: rgba(251, 191, 36, 0.35);
+            color: var(--gold);
+            background: rgba(251, 191, 36, 0.08);
+        }
+
+        .pill.cyan {
+            border-color: rgba(0, 240, 255, 0.35);
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.08);
+        }
+
+        .login-box {
+            max-width: 440px;
+            margin: 0 auto;
+            background: rgba(8, 13, 30, 0.65);
+            border: 1px solid rgba(105, 140, 255, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+
+        .field-label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--mut);
+            margin-bottom: 6px;
+        }
+
+        .field {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(105, 140, 255, 0.3);
+            background: rgba(5, 8, 20, 0.9);
+            color: #ffffff;
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.16);
+        }
+
+        /* Topline / Navigation Bar */
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .topline-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .lvl-badge {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .lvl-badge .lvl-kicker {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--cyan);
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .lvl-badge .lvl-name {
+            font-family: var(--font-display);
+            font-size: clamp(14px, 2.5vw, 18px);
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            color: #bffbff;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        /* Level Select Screen */
+        .campaign-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .stat-card {
+            background: rgba(9, 14, 34, 0.72);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            letter-spacing: 0.1em;
+            color: var(--mut);
+            text-transform: uppercase;
+        }
+
+        .stat-val {
+            font-family: var(--font-display);
+            font-size: clamp(15px, 2.4vw, 19px);
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .stat-val.gold {
+            color: var(--gold);
+        }
+
+        .stat-val.cyan {
+            color: var(--cyan);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--cyan), var(--acc), var(--gold));
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+        }
+
+        .sector-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .sector-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            max-width: 100%;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(105, 140, 255, 0.35) transparent;
+        }
+
+        .sector-tab {
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
+            background: rgba(17, 26, 56, 0.85);
+            border: 1px solid rgba(105, 140, 255, 0.22);
+            color: var(--mut);
+            box-shadow: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .sector-tab:hover:not(:disabled) {
+            transform: translateY(-1px);
+            color: #ffffff;
+            border-color: rgba(0, 240, 255, 0.45);
+            box-shadow: none;
+        }
+
+        .sector-tab.active {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(124, 58, 237, 0.32));
+            border-color: var(--cyan);
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.2);
+        }
+
+        .jump-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .jump-input {
+            width: 96px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: rgba(5, 8, 20, 0.85);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .jump-btn {
+            padding: 7px 12px;
+            font-size: 12px;
+            border-radius: 9px;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+            max-height: 48vh;
+            min-height: 220px;
+            overflow-y: auto;
+            padding: 4px 4px 8px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 240, 255, 0.35) rgba(255, 255, 255, 0.04);
+        }
+
+        .tile {
+            position: relative;
+            background: linear-gradient(160deg, rgba(28, 40, 82, 0.9), rgba(13, 20, 44, 0.96));
+            border: 1px solid rgba(110, 145, 255, 0.26);
+            border-radius: 14px;
+            padding: 11px 8px;
+            text-align: center;
+            min-height: 104px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+        }
+
+        .tile:hover:not(.locked) {
+            transform: translateY(-3px);
+            border-color: var(--cyan);
+            box-shadow: 0 10px 24px rgba(0, 240, 255, 0.18);
+        }
+
+        .tile.current {
+            border-color: var(--cyan);
+            background: linear-gradient(160deg, rgba(0, 240, 255, 0.16), rgba(25, 34, 74, 0.95));
+            box-shadow: 0 0 22px rgba(0, 240, 255, 0.22);
+        }
+
+        .tile.completed {
+            border-color: rgba(16, 185, 129, 0.42);
+        }
+
+        .tile.locked {
+            opacity: 0.42;
+            cursor: not-allowed;
+            background: rgba(11, 16, 36, 0.72);
+            border-color: rgba(105, 140, 255, 0.12);
+        }
+
+        .tile .num {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: #93a7e0;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .tile.current .num {
+            color: var(--cyan);
+        }
+
+        .tile .name {
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 4px 0;
+            color: #ffffff;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .tile .rating {
+            color: var(--gold);
+            font-size: 15px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+        }
+
+        .tile.locked .rating {
+            color: #4b5680;
+            text-shadow: none;
+        }
+
+        .tile .note {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--mut);
+        }
+
+        .tile.current .note {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        /* Gameplay Cockpit Layout */
+        .game-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .maze-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .maze-meta-bar {
+            width: min(100%, 440px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--mut);
+        }
+
+        .speed-toggle {
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(20, 30, 64, 0.9);
+            border: 1px solid var(--border);
+            color: var(--cyan);
+            box-shadow: none;
+        }
+
+        .speed-toggle:hover:not(:disabled) {
+            transform: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Maze Grid & Cells */
+        .grid-frame {
+            position: relative;
+            width: min(100%, 440px);
+            padding: 8px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(0, 240, 255, 0.14), rgba(124, 58, 237, 0.14));
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(0, 240, 255, 0.06);
+        }
+
+        .grid-frame.shake {
+            animation: mazeShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes mazeShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            18% {
+                transform: translateX(-7px) rotate(-0.7deg);
+            }
+
+            36% {
+                transform: translateX(6px) rotate(0.7deg);
+            }
+
+            54% {
+                transform: translateX(-5px);
+            }
+
+            72% {
+                transform: translateX(4px);
+            }
+        }
+
+        .grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(var(--n), 1fr);
+            gap: 3px;
+            width: 100%;
+            aspect-ratio: 1;
+            background: #060a18;
+            padding: 4px;
+            border-radius: 13px;
+            border: 1px solid rgba(105, 140, 255, 0.2);
+        }
+
+        .cell {
+            position: relative;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, #131c3d, #0e1530);
+            border: 1px solid rgba(105, 140, 255, 0.09);
+            border-radius: 5px;
+            transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            overflow: hidden;
+        }
+
+        .cell::after {
+            content: "";
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: rgba(142, 156, 200, 0.18);
+        }
+
+        .cell.wall {
+            background: linear-gradient(145deg, #2d2356, #1b1538);
+            border-color: rgba(168, 85, 247, 0.28);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.08), inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .cell.wall::after {
+            width: 55%;
+            height: 55%;
+            border-radius: 3px;
+            background: repeating-linear-gradient(45deg,
+                    rgba(192, 132, 252, 0.14),
+                    rgba(192, 132, 252, 0.14) 3px,
+                    transparent 3px,
+                    transparent 6px);
+            border: 1px solid rgba(192, 132, 252, 0.22);
+        }
+
+        .cell.wall.hit-wall {
+            background: linear-gradient(145deg, #7f1d1d, #4c0519);
+            border-color: var(--bad);
+            box-shadow: 0 0 16px var(--bad-glow);
+        }
+
+        .cell.start {
+            background: linear-gradient(145deg, #102a49, #0b1f38);
+            border-color: rgba(0, 240, 255, 0.36);
+        }
+
+        .cell.start::after {
+            width: 52%;
+            height: 52%;
+            border-radius: 50%;
+            background: transparent;
+            border: 1.5px dashed rgba(0, 240, 255, 0.48);
+        }
+
+        .cell.visited:not(.goal) {
+            background: linear-gradient(145deg, #132c4e, #0e213e);
+            border-color: rgba(0, 240, 255, 0.28);
+            box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.14);
+        }
+
+        .cell.visited:not(.goal):not(.start)::after {
+            width: 28%;
+            height: 28%;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+            opacity: 0.75;
+        }
+
+        .cell.goal {
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.38), rgba(6, 56, 40, 0.85));
+            border-color: var(--ok);
+            animation: goalPulse 1.5s ease-in-out infinite alternate;
+        }
+
+        .cell.goal::after {
+            display: none;
+        }
+
+        .goal-icon {
+            width: 72%;
+            height: 72%;
+            filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.85));
+            animation: flagWave 1.8s ease-in-out infinite;
+        }
+
+        @keyframes goalPulse {
+            from {
+                box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.35), 0 0 8px rgba(16, 185, 129, 0.25);
+            }
+
+            to {
+                box-shadow: inset 0 0 18px rgba(16, 185, 129, 0.75), 0 0 16px rgba(16, 185, 129, 0.45);
+            }
+        }
+
+        @keyframes flagWave {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(-3deg);
+            }
+
+            50% {
+                transform: scale(1.08) rotate(4deg);
+            }
+        }
+
+        /* Robot Sprite */
+        .robot {
+            position: absolute;
+            display: grid;
+            place-items: center;
+            z-index: 4;
+            transition:
+                left 0.24s cubic-bezier(0.34, 1.32, 0.64, 1),
+                top 0.24s cubic-bezier(0.34, 1.32, 0.64, 1),
+                transform 0.18s ease;
+            pointer-events: none;
+            will-change: left, top, transform;
+        }
+
+        .robot.fast {
+            transition:
+                left 0.12s cubic-bezier(0.25, 1, 0.5, 1),
+                top 0.12s cubic-bezier(0.25, 1, 0.5, 1),
+                transform 0.1s ease;
+        }
+
+        .robot-inner {
+            width: 84%;
+            height: 84%;
+            display: grid;
+            place-items: center;
+            filter: drop-shadow(0 0 9px rgba(0, 240, 255, 0.75));
+            animation: botHover 2s ease-in-out infinite;
+        }
+
+        .robot.step-bounce .robot-inner {
+            animation: botHop 0.24s ease;
+        }
+
+        .robot.happy .robot-inner {
+            filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.95));
+            animation: botCelebrate 0.55s ease-in-out infinite alternate;
+        }
+
+        .robot.dizzy .robot-inner {
+            filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.95));
+            animation: botGlitch 0.3s linear infinite;
+        }
+
+        @keyframes botHover {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-2px);
+            }
+        }
+
+        @keyframes botHop {
+            0% {
+                transform: scale(1) translateY(0);
+            }
+
+            50% {
+                transform: scale(1.14) translateY(-4px);
+            }
+
+            100% {
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes botCelebrate {
+            0% {
+                transform: translateY(0) scale(1.05) rotate(-6deg);
+            }
+
+            100% {
+                transform: translateY(-6px) scale(1.15) rotate(6deg);
+            }
+        }
+
+        @keyframes botGlitch {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0);
+            }
+
+            25% {
+                transform: translate(-2px, 1px) rotate(-6deg);
+            }
+
+            75% {
+                transform: translate(2px, -1px) rotate(6deg);
+            }
+        }
+
+        /* Coding Console (Right Column on Desktop) */
+        .console-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--mut);
+            text-transform: uppercase;
+        }
+
+        .par-meter {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--ink);
+        }
+
+        .par-stars {
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        /* Command Palette */
+        .palette {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .palette button {
+            padding: 11px 6px;
+            border-radius: 12px;
+            font-size: 18px;
+            min-height: 50px;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .palette button .cmd-lbl {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            opacity: 0.9;
+        }
+
+        .palette .dir-btn {
+            background: linear-gradient(155deg, #24346b, #17224b);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .palette .dir-btn:hover:not(:disabled) {
+            border-color: var(--cyan);
+            box-shadow: 0 8px 20px rgba(0, 240, 255, 0.25);
+        }
+
+        .palette-loops {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .palette-loops button.loop {
+            min-height: 44px;
+            padding: 8px 10px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            border: 1px solid rgba(244, 114, 182, 0.35);
+        }
+
+        /* Program Tape */
+        .program-wrap {
+            background: rgba(5, 8, 20, 0.85);
+            border: 1.5px solid rgba(105, 140, 255, 0.25);
+            border-radius: var(--radius-lg);
+            padding: 10px 12px;
+            box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        .program {
+            min-height: 76px;
+            max-height: 160px;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            align-content: flex-start;
+            gap: 6px;
+            padding: 2px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 240, 255, 0.3) transparent;
+        }
+
+        .block {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: linear-gradient(145deg, #253466, #1a244a);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 6px 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            animation: blockPop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .block:hover {
+            border-color: var(--bad);
+            transform: translateY(-1px);
+        }
+
+        @keyframes blockPop {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .block.loop {
+            background: linear-gradient(145deg, #7e22ce, #be185d);
+            border-color: rgba(244, 114, 182, 0.45);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            padding: 7px 10px;
+        }
+
+        .block.now {
+            outline: 2px solid var(--gold);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: scale(1.08);
+            z-index: 2;
+        }
+
+        .program-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--mut);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .actions button {
+            flex: 1 1 auto;
+        }
+
+        .actions-secondary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .actions-secondary button {
+            padding: 10px 8px;
+            font-size: 13px;
+        }
+
+        /* Status Toast / Console Message */
+        .msg {
+            min-height: 44px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(8, 13, 32, 0.72);
+            border: 1px solid rgba(105, 140, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .msg.error {
+            border-color: rgba(244, 63, 94, 0.5);
+            background: rgba(244, 63, 94, 0.1);
+            color: #fda4af;
+        }
+
+        .msg.hint {
+            border-color: rgba(251, 191, 36, 0.45);
+            background: rgba(251, 191, 36, 0.08);
+            color: #fde68a;
+        }
+
+        .msg.running {
+            border-color: rgba(0, 240, 255, 0.45);
+            background: rgba(0, 240, 255, 0.08);
+            color: #a5f3fc;
+        }
+
+        /* Win & Game-Over Modal Overlay */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            background: rgba(4, 7, 18, 0.74);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            animation: fadeIn 0.22s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(165deg, rgba(18, 28, 62, 0.97), rgba(10, 15, 34, 0.99));
+            border: 1.5px solid rgba(0, 240, 255, 0.4);
+            border-radius: 24px;
+            padding: 26px 22px 22px;
+            text-align: center;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 240, 255, 0.16);
+            animation: modalPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .modal-card.win-modal {
+            border-color: rgba(16, 185, 129, 0.55);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 48px rgba(16, 185, 129, 0.22);
+        }
+
+        .modal-card.fail-modal {
+            border-color: rgba(244, 63, 94, 0.6);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 48px rgba(244, 63, 94, 0.22);
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-bot {
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 8px;
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 800;
+            margin: 4px 0 6px;
+            letter-spacing: 0.04em;
+        }
+
+        .win-modal .modal-title {
+            background: linear-gradient(90deg, #6ee7b7, #fbbf24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .fail-modal .modal-title {
+            color: #fb7185;
+        }
+
+        .star-showcase {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 12px 0;
+            font-size: 40px;
+        }
+
+        .star-item {
+            display: inline-block;
+            color: #2b365e;
+            transform: scale(0.7);
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .star-item.lit {
+            color: var(--gold);
+            text-shadow: 0 0 22px rgba(251, 191, 36, 0.75);
+            animation: starPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .star-item.lit:nth-child(2) {
+            animation-delay: 0.14s;
+        }
+
+        .star-item.lit:nth-child(3) {
+            animation-delay: 0.28s;
+        }
+
+        @keyframes starPop {
+            0% {
+                transform: scale(0.3) rotate(-25deg);
+                opacity: 0.2;
+            }
+
+            65% {
+                transform: scale(1.25) rotate(6deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .modal-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin: 14px 0 18px;
+        }
+
+        .metric-box {
+            background: rgba(6, 10, 24, 0.75);
+            border: 1px solid rgba(105, 140, 255, 0.2);
+            border-radius: 12px;
+            padding: 9px 6px;
+        }
+
+        .metric-box .m-lbl {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--mut);
+            text-transform: uppercase;
+        }
+
+        .metric-box .m-val {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* Finish Screen */
+        .trophy-stage {
+            font-size: 72px;
+            text-align: center;
+            filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.5));
+            animation: heroFloat 2.6s ease-in-out infinite;
+        }
+
+        .earned-big {
+            font-family: var(--font-display);
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 900;
+            color: var(--gold);
+            text-align: center;
+            margin: 10px 0;
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+        }
+
+        canvas#confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        @media (max-width: 960px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 28px;
+                gap: 24px;
+            }
+
+            .hero-tagline,
+            .hero-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-cta-row,
+            .hero-telemetry {
+                justify-content: center;
+            }
+
+            .mascot-stage {
+                order: -1;
+                min-height: 290px;
+            }
+
+            .mascot-svg-wrap {
+                width: 240px;
+            }
+
+            .mascot-ring {
+                width: 250px;
+                height: 250px;
+            }
+
+            .mascot-ring-2 {
+                width: 210px;
+                height: 210px;
+            }
+
+            .preview-body {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lp-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 840px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .level-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 820px) {
+
+            .nav-links,
+            .nav-play-btn {
+                display: none;
+            }
+
+            .nav-toggle {
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .lp-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .site-section {
+                padding: 46px 16px;
+            }
+
+            .preview-body {
+                padding: 18px 14px;
+            }
+
+            .mascot-chip {
+                display: none;
+            }
+
+            .card {
+                padding: 16px 13px;
+                border-radius: 18px;
+            }
+
+            .campaign-stats {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .stat-card {
+                padding: 9px 8px;
+            }
+
+            .level-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                max-height: 46vh;
+            }
+
+            .tile {
+                min-height: 94px;
+                padding: 9px 6px;
+            }
+
+            .palette button {
+                min-height: 46px;
+                padding: 8px 4px;
+            }
+
+            .sound-btn span.sound-text {
+                display: none;
+            }
+        }
+
+        /* Animated Intro Step Transitions */
+        .intro-step-card {
+            background: rgba(13, 25, 58, 0.72);
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin: 12px auto;
+            max-width: 520px;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .intro-step-card.fading {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        .intro-step-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 10px 0 14px;
+        }
+
+        .intro-step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .intro-step-dot.active {
+            background: var(--cyan);
+            transform: scale(1.25);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        .intro-step-dot.done {
+            background: var(--green, #22c55e);
+        }
+
+        .intro-mini-stage {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin: 12px auto;
+            max-width: 560px;
+        }
+
+        .intro-mini-maze {
+            width: 168px;
+            height: 168px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 8px;
+            background: rgba(3, 7, 18, 0.85);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 14px;
+            position: relative;
+        }
+
+        .intro-mini-cell {
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .intro-mini-cell.wall {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .intro-mini-cell.goal {
+            background: rgba(34, 197, 94, 0.16);
+            border-color: rgba(34, 197, 94, 0.55);
+            box-shadow: inset 0 0 12px rgba(34, 197, 94, 0.25);
+        }
+
+        .intro-mini-bot {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            top: 10px;
+            left: 10px;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .intro-cmd-demo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 190px;
+            align-items: center;
+        }
+
+        .intro-cmd-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .intro-cmd-chip {
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink);
+            transition: all 0.25s ease;
+        }
+
+        .intro-cmd-chip.lit {
+            border-color: var(--cyan);
+            background: rgba(0, 212, 255, 0.18);
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .intro-queue-box {
+            display: flex;
+            gap: 6px;
+            min-height: 36px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(3, 7, 18, 0.75);
+            border: 1px dashed rgba(0, 212, 255, 0.35);
+            align-items: center;
+            justify-content: center;
+            min-width: 160px;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgParticles"></canvas>
+    <canvas id="confetti"></canvas>
+
+    <!-- 1. PROFESSIONAL NAVIGATION BAR -->
+    <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-inner">
+            <a class="nav-brand" id="navBrand" href="#hero" aria-label="ROBOTNEX Home">
+                <div class="nav-brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+                        <rect x="12" y="18" width="40" height="32" rx="11" fill="#0d193a" stroke="#00d4ff"
+                            stroke-width="3.5" />
+                        <rect x="19" y="27" width="26" height="11" rx="5.5" fill="#030712" />
+                        <circle cx="26.5" cy="32.5" r="3.2" fill="#00d4ff" />
+                        <circle cx="37.5" cy="32.5" r="3.2" fill="#00d4ff" />
+                        <line x1="32" y1="10" x2="32" y2="18" stroke="#00d4ff" stroke-width="3.5"
+                            stroke-linecap="round" />
+                        <circle cx="32" cy="8.5" r="4" fill="#fbbf24" />
+                    </svg>
+                </div>
+                <span class="nav-brand-text">ROBOTNEX</span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link active" href="#home" data-nav="hero">HOME</a>
+                <a class="nav-link" href="#intro" data-nav="how">HOW TO PLAY</a>
+                <a class="nav-link" href="#levels" data-nav="levels">LEVELS</a>
+                <button type="button" class="nav-link" id="navSettingsBtn" data-nav="settings">SETTINGS</button>
+            </div>
+
+            <div class="nav-actions">
+                <button class="sound-btn" id="sound" aria-label="Toggle sound effects">
+                    <span id="soundIcon">🔊</span>
+                    <span class="sound-text" id="soundText">Sound ON</span>
+                </button>
+                <button type="button" class="nav-play-btn" id="navPlayBtn">PLAY GAME</button>
+                <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+            </div>
+        </div>
+        <div class="mobile-drawer" id="mobileDrawer">
+            <a class="nav-link active" href="#home" data-nav="hero">HOME</a>
+            <a class="nav-link" href="#intro" data-nav="how">HOW TO PLAY</a>
+            <a class="nav-link" href="#levels" data-nav="levels">LEVELS</a>
+            <button type="button" class="nav-link" id="mobileSettingsBtn" data-nav="settings"
+                style="text-align:left">SETTINGS</button>
+            <button type="button" class="nav-play-btn" id="mobilePlayBtn"
+                style="display:flex;width:100%;margin-top:4px">▶ PLAY GAME</button>
+        </div>
+    </nav>
+
+    <!-- HOMEPAGE SHELL -->
+    <div class="site-shell" id="siteShell">
+
+        <!-- 2 & 3. HERO SECTION WITH 3D-STYLE ROBOT MASCOT, TAGLINE & PLAY GAME BUTTON -->
+        <section class="site-section hero-section" id="hero">
+            <div>
+                <div class="hero-badge">
+                    <span class="hero-dot"></span>
+                    <span>500+ MAZE MISSIONS · BROWSER EDITION</span>
+                </div>
+                <p class="hero-subtitle-mini">One Robot. Endless Challenges.</p>
+                <h1 class="hero-title">ROBOTNEX</h1>
+                <p class="hero-tagline">Think Smart. Code Fast. Conquer Every Maze!</p>
+                <p class="hero-desc">
+                    Program intelligent command sequences, optimize routes with loop compression, and guide your
+                    autonomous bot across 500 escalating cybernetic labyrinths.
+                </p>
+                <div class="hero-name-box" style="margin:0 0 16px;max-width:360px">
+                    <label for="heroPlayerName"
+                        style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--cyan);margin-bottom:6px">
+                        WHAT SHOULD WE CALL YOU?
+                    </label>
+                    <input type="text" id="heroPlayerName" maxlength="24" placeholder="Enter your pilot name..."
+                        style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(0,212,255,0.35);background:rgba(13,25,58,0.78);color:var(--ink);font-family:inherit;font-size:14px;outline:none" />
+                    <div id="heroNameError"
+                        style="display:none;color:#fb7185;font-size:12px;font-weight:600;margin-top:5px">
+                        Please enter your name before playing!
+                    </div>
+                </div>
+                <div class="hero-cta-row">
+                    <button type="button" class="btn-play-hero" id="playGameBtn">▶ PLAY GAME</button>
+                    <a href="#preview" class="nav-link btn-ghost-hero" data-nav="how">How to Play</a>
+                </div>
+                <div class="hero-telemetry">
+                    <div class="tele-item">
+                        <strong>500</strong>
+                        <span>Unique Mazes</span>
+                    </div>
+                    <div class="tele-item">
+                        <strong>10</strong>
+                        <span>Cyber Sectors</span>
+                    </div>
+                    <div class="tele-item">
+                        <strong>1,500 ★</strong>
+                        <span>Mastery Stars</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mascot-stage" aria-label="3D-style ROBOTNEX robot mascot illustration">
+                <div class="mascot-aura"></div>
+                <div class="mascot-ring"></div>
+                <div class="mascot-ring-2"></div>
+                <div class="mascot-chip top-left">⚡ SEQ: ➡️ 🔁×3 ⬇️</div>
+                <div class="mascot-chip bottom-right">★ 3-STAR PAR READY</div>
+                <div class="mascot-svg-wrap">
+                    <svg viewBox="0 0 280 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Cute futuristic 3D-style robot mascot">
+                        <defs>
+                            <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.6" />
+                                <stop offset="55%" stop-color="#2563eb" stop-opacity="0.22" />
+                                <stop offset="100%" stop-color="#030612" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="shellGrad" x1="60" y1="40" x2="220" y2="230"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#3b528c" />
+                                <stop offset="45%" stop-color="#1b2957" />
+                                <stop offset="100%" stop-color="#0c132e" />
+                            </linearGradient>
+                            <linearGradient id="rimCyan" x1="70" y1="40" x2="210" y2="180"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#7dd3fc" />
+                                <stop offset="50%" stop-color="#00d4ff" />
+                                <stop offset="100%" stop-color="#6366f1" />
+                            </linearGradient>
+                            <linearGradient id="visorGrad" x1="85" y1="84" x2="195" y2="152"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#0c1633" />
+                                <stop offset="50%" stop-color="#040814" />
+                                <stop offset="100%" stop-color="#0b1530" />
+                            </linearGradient>
+                            <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#e0f7ff" />
+                                <stop offset="55%" stop-color="#00d4ff" />
+                                <stop offset="100%" stop-color="#0284c7" />
+                            </radialGradient>
+                            <linearGradient id="bodyGrad" x1="90" y1="162" x2="195" y2="245"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#334b85" />
+                                <stop offset="55%" stop-color="#17234b" />
+                                <stop offset="100%" stop-color="#0a1026" />
+                            </linearGradient>
+                            <linearGradient id="armGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#4763a8" />
+                                <stop offset="100%" stop-color="#152044" />
+                            </linearGradient>
+                            <radialGradient id="orbGold" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#fef08a" />
+                                <stop offset="55%" stop-color="#fbbf24" />
+                                <stop offset="100%" stop-color="#d97706" />
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Hover Thruster Shadow & Halo -->
+                        <ellipse cx="140" cy="272" rx="74" ry="18" fill="url(#floorGlow)" />
+                        <ellipse cx="140" cy="249" rx="28" ry="8" fill="#00d4ff" opacity="0.45" />
+
+                        <!-- Antenna -->
+                        <line x1="140" y1="30" x2="140" y2="58" stroke="url(#rimCyan)" stroke-width="6"
+                            stroke-linecap="round" />
+                        <circle cx="140" cy="25" r="11" fill="url(#orbGold)" stroke="#fef9c3" stroke-width="1.5" />
+
+                        <!-- Left Arm -->
+                        <g>
+                            <rect x="48" y="168" width="28" height="54" rx="14" transform="rotate(14 48 168)"
+                                fill="url(#armGrad)" stroke="#38bdf8" stroke-width="2" />
+                            <circle cx="52" cy="222" r="11" fill="#1e2d60" stroke="#00d4ff" stroke-width="2" />
+                        </g>
+
+                        <!-- Right Waving Arm -->
+                        <g class="mascot-wave-arm">
+                            <rect x="204" y="138" width="28" height="54" rx="14" transform="rotate(-26 204 138)"
+                                fill="url(#armGrad)" stroke="#38bdf8" stroke-width="2" />
+                            <circle cx="229" cy="136" r="11" fill="#1e2d60" stroke="#00d4ff" stroke-width="2" />
+                        </g>
+
+                        <!-- Torso Chassis -->
+                        <rect x="86" y="158" width="108" height="82" rx="34" fill="url(#bodyGrad)"
+                            stroke="url(#rimCyan)" stroke-width="3" />
+                        <!-- Torso Specular Highlight -->
+                        <path d="M104 170 C124 164 156 164 176 170" stroke="rgba(255,255,255,0.3)" stroke-width="4"
+                            stroke-linecap="round" />
+                        <!-- Chest Energy Core -->
+                        <rect x="116" y="182" width="48" height="34" rx="12" fill="#060b1d" stroke="#38bdf8"
+                            stroke-width="2" />
+                        <path d="M140 189 L150 199 L140 209 L130 199 Z" fill="#00d4ff" />
+                        <circle cx="140" cy="199" r="3.5" fill="#ffffff" />
+
+                        <!-- Thruster Base -->
+                        <path d="M110 238 L170 238 L160 250 L120 250 Z" fill="#0e1a3d" stroke="#00d4ff"
+                            stroke-width="2" />
+
+                        <!-- Ear Pods -->
+                        <rect x="50" y="92" width="18" height="44" rx="9" fill="#17244d" stroke="#00d4ff"
+                            stroke-width="2.5" />
+                        <rect x="212" y="92" width="18" height="44" rx="9" fill="#17244d" stroke="#00d4ff"
+                            stroke-width="2.5" />
+
+                        <!-- Head Helmet (3D Shaded) -->
+                        <rect x="64" y="54" width="152" height="114" rx="44" fill="url(#shellGrad)"
+                            stroke="url(#rimCyan)" stroke-width="3.5" />
+                        <!-- Top Glossy Reflection -->
+                        <path d="M94 67 C120 59 160 59 186 67" stroke="rgba(255,255,255,0.42)" stroke-width="5"
+                            stroke-linecap="round" />
+
+                        <!-- Face Visor -->
+                        <rect x="82" y="78" width="116" height="72" rx="28" fill="url(#visorGrad)"
+                            stroke="rgba(56, 189, 248, 0.4)" stroke-width="2" />
+                        <!-- Visor Glass Reflection -->
+                        <path d="M95 87 L135 87" stroke="rgba(255,255,255,0.2)" stroke-width="3"
+                            stroke-linecap="round" />
+
+                        <!-- Cute Expressive Glowing Eyes -->
+                        <g class="mascot-eye">
+                            <ellipse cx="116" cy="111" rx="12" ry="14" fill="url(#eyeGlow)" />
+                            <circle cx="112" cy="106" r="4" fill="#ffffff" />
+                            <circle cx="120" cy="116" r="2" fill="#ffffff" opacity="0.8" />
+                        </g>
+                        <g class="mascot-eye">
+                            <ellipse cx="164" cy="111" rx="12" ry="14" fill="url(#eyeGlow)" />
+                            <circle cx="160" cy="106" r="4" fill="#ffffff" />
+                            <circle cx="168" cy="116" r="2" fill="#ffffff" opacity="0.8" />
+                        </g>
+
+                        <!-- Cute Cheeks & Happy Smile -->
+                        <ellipse cx="97" cy="127" rx="6" ry="3.5" fill="#ec4899" opacity="0.65" />
+                        <ellipse cx="183" cy="127" rx="6" ry="3.5" fill="#ec4899" opacity="0.65" />
+                        <path d="M130 128 Q140 137 150 128" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"
+                            fill="none" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. PROFESSIONAL FOOTER -->
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="nav-brand" id="footerBrand">
+                    <div class="nav-brand-icon" style="width:32px;height:32px" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
+                            <rect x="12" y="18" width="40" height="32" rx="11" fill="#0d193a" stroke="#00d4ff"
+                                stroke-width="4" />
+                            <circle cx="26.5" cy="32.5" r="3.5" fill="#00d4ff" />
+                            <circle cx="37.5" cy="32.5" r="3.5" fill="#00d4ff" />
+                        </svg>
+                    </div>
+                    <span class="nav-brand-text" style="font-size:15px">ROBOTNEX</span>
+                </div>
+
+                <div class="footer-links">
+                    <a href="#hero" data-nav="hero">Home</a>
+                    <a href="#levels-preview" data-nav="levels">Levels</a>
+                    <a href="#preview" data-nav="how">How to Play</a>
+                    <button type="button" id="footerSettingsBtn">Settings</button>
+                    <button type="button" id="footerPlayBtn" style="color:#38bdf8;font-weight:700">Play Game</button>
+                </div>
+
+                <div class="footer-copy">© 2026 ROBOTNEX Interactive. All rights reserved.</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- EXISTING GAME WORKSPACE (CONNECTED TO PLAY GAME) -->
+    <div class="wrap hidden" id="wrap">
+        <header class="app-header">
+            <div class="logo-lockup">
+                <div class="logo-badge" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+                        <rect x="12" y="18" width="40" height="32" rx="11" fill="#17244d" stroke="#00f0ff"
+                            stroke-width="3.5" />
+                        <rect x="19" y="27" width="26" height="11" rx="5.5" fill="#060a18" />
+                        <circle cx="26.5" cy="32.5" r="3.2" fill="#00f0ff" />
+                        <circle cx="37.5" cy="32.5" r="3.2" fill="#00f0ff" />
+                        <line x1="32" y1="10" x2="32" y2="18" stroke="#00f0ff" stroke-width="3.5"
+                            stroke-linecap="round" />
+                        <circle cx="32" cy="8.5" r="4" fill="#fbbf24" />
+                    </svg>
+                </div>
+                <div class="title-group">
+                    <h1>ROBOTNEX</h1>
+                    <p class="sub">Think Smart. Code Fast. Conquer Every Maze!</p>
+                </div>
+            </div>
+            <button type="button" class="alt" id="backToSiteBtn" style="padding:9px 14px;font-size:12.5px">
+                ← Website Home
+            </button>
+        </header>
+
+        <main class="card" id="card"></main>
+    </div>
+
+    <div id="overlayRoot"></div>
+
+    <script>
+        // ========================
+        // FUTURISTIC WEB AUDIO SOUND
+        // ========================
+        let audio = null, muted = false;
+        function tone(freq, duration = 0.1, type = "sine", vol = 0.08, endFreq = null) {
+            if (muted) return;
+            try {
+                audio ||= new (window.AudioContext || window.webkitAudioContext)();
+                if (audio.state === "suspended") audio.resume();
+                const osc = audio.createOscillator();
+                const gain = audio.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audio.currentTime);
+                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, audio.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audio.destination);
+                gain.gain.setValueAtTime(vol, audio.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+                osc.start();
+                osc.stop(audio.currentTime + duration);
+            } catch (e) { }
+        }
+        const sound = {
+            click: () => tone(560, 0.07, "triangle", 0.06, 680),
+            add: () => tone(660, 0.09, "sine", 0.07, 880),
+            step: () => tone(290, 0.08, "triangle", 0.06, 360),
+            bump: () => {
+                tone(160, 0.24, "sawtooth", 0.09, 65);
+                setTimeout(() => tone(110, 0.22, "square", 0.06, 50), 60);
+            },
+            win: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+                setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 110))
+        };
+        document.getElementById("sound").onclick = () => {
+            muted = !muted;
+            const btn = document.getElementById("sound");
+            document.getElementById("soundIcon").textContent = muted ? "🔇" : "🔊";
+            document.getElementById("soundText").textContent = muted ? "MUTED" : "Sound ON";
+            btn.classList.toggle("muted", muted);
+            const setToggle = document.getElementById("setSoundBtn");
+            if (setToggle) setToggle.textContent = muted ? "Muted" : "Enabled";
+            if (!muted) sound.click();
+        };
+
+        // ========================
+        // MAZE GENERATOR & 500 LEVELS (INTACT)
+        // ========================
+        function makeMaze(size, seed) {
+            const grid = Array.from({ length: size }, () => Array(size).fill("#"));
+            let state = seed;
+            function rand() {
+                state = (state * 9301 + 49297) % 233280;
+                return state / 233280;
+            }
+            const stack = [[1, 1]];
+            grid[1][1] = ".";
+            while (stack.length) {
+                const [r, c] = stack[stack.length - 1];
+                const choices = [[r - 2, c], [r + 2, c], [r, c - 2], [r, c + 2]]
+                    .filter(([nr, nc]) => nr > 0 && nc > 0 && nr < size - 1 && nc < size - 1 && grid[nr][nc] === "#");
+                if (!choices.length) { stack.pop(); continue; }
+                const [nr, nc] = choices[Math.floor(rand() * choices.length)];
+                grid[(r + nr) / 2][(c + nc) / 2] = ".";
+                grid[nr][nc] = ".";
+                stack.push([nr, nc]);
+            }
+            grid[1][1] = "S";
+            grid[size - 2][size - 2] = "G";
+            return grid.map(row => row.join(""));
+        }
+
+        const LEVELS = [
+            { n: "Boot Camp", m: ["S..#..", "##.#..", "......", ".####.", "......", "####.G"] },
+            { n: "The Zigzag", m: ["S#....", ".#.##.", ".#..#.", ".##.#.", "....#.", "#####G"] },
+            { n: "Long Corridors", m: ["S....#", "####.#", ".....#", ".#####", ".....G", "######"] },
+            { n: "Dead-End Maze", m: ["S...#..", "###.#.#", "....#.#", ".#####.", "...#...", "##.#.#.", "G....#."] },
+            { n: "Snake Challenge", m: ["S......", "######.", ".......", ".######", ".......", "######.", "G......"] }
+        ];
+        for (let i = 6; i <= 500; i++) {
+            const size = i < 50 ? 9 : i < 100 ? 11 : i < 200 ? 13 : i < 300 ? 15 : i < 400 ? 17 : 19;
+            const names = ["Robot Run", "Crazy Corners", "Space Escape", "Magic Maze", "Jungle Mission", "Laser Path", "Super Brain", "Robot Rescue", "Mystery Road"];
+            LEVELS.push({ n: names[(i - 6) % names.length] + " " + i, m: makeMaze(size, i * 137) });
+        }
+
+        const DIRS = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+        const ICON = { U: "⬆️", D: "⬇️", L: "⬅️", R: "➡️" };
+
+        function analyse(map) {
+            let start, goal;
+            map.forEach((row, r) => [...row].forEach((ch, c) => {
+                if (ch === "S") start = [r, c];
+                if (ch === "G") goal = [r, c];
+            }));
+            const q = [start], seen = new Map([[start.join(","), ""]]);
+            while (q.length) {
+                const [r, c] = q.shift(), key = r + "," + c;
+                if (r === goal[0] && c === goal[1])
+                    return { start, goal, path: seen.get(key) };
+                for (const d of Object.keys(DIRS)) {
+                    const nr = r + DIRS[d][0], nc = c + DIRS[d][1], nk = nr + "," + nc;
+                    if (nr < 0 || nc < 0 || nr >= map.length || nc >= map[0].length ||
+                        map[nr][nc] === "#" || seen.has(nk)) continue;
+                    seen.set(nk, seen.get(key) + d); q.push([nr, nc]);
+                }
+            }
+            return null;
+        }
+        LEVELS.forEach(L => {
+            const a = analyse(L.m);
+            L.start = a.start; L.goal = a.goal; L.path = a.path;
+            let par = 0;
+            for (let i = 0; i < a.path.length;) {
+                let j = i + 1;
+                while (j < a.path.length && a.path[j] === a.path[i]) j++;
+                let count = j - i;
+                while (count > 0) { const chunk = Math.min(count, 5); par += chunk === 1 ? 1 : 2; count -= chunk; }
+                i = j;
+            }
+            L.par = par; L.max = par + 8;
+        });
+
+        // ========================
+        // SVG GRAPHICS HELPERS
+        // ========================
+        function robotSVG(mood = "normal") {
+            const visorColor = mood === "dizzy" ? "#f43f5e" : mood === "happy" ? "#10b981" : "#00f0ff";
+            const antennaColor = mood === "dizzy" ? "#f43f5e" : "#fbbf24";
+            let eyes = `
+                <circle cx="25" cy="34" r="3.4" fill="${visorColor}"/>
+                <circle cx="39" cy="34" r="3.4" fill="${visorColor}"/>`;
+            if (mood === "happy") {
+                eyes = `
+                    <path d="M21 36 Q25 30 29 36" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <path d="M35 36 Q39 30 43 36" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+            } else if (mood === "dizzy") {
+                eyes = `
+                    <path d="M22 31 L28 37 M28 31 L22 37" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M36 31 L42 37 M42 31 L36 37" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/>`;
+            }
+            return `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" aria-hidden="true">
+                <line x1="32" y1="8" x2="32" y2="17" stroke="${visorColor}" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="32" cy="7" r="4" fill="${antennaColor}"/>
+                <rect x="6" y="28" width="5" height="14" rx="2.5" fill="#475569" stroke="${visorColor}" stroke-width="1.5"/>
+                <rect x="53" y="28" width="5" height="14" rx="2.5" fill="#475569" stroke="${visorColor}" stroke-width="1.5"/>
+                <rect x="11" y="17" width="42" height="34" rx="12" fill="#1b2957" stroke="${visorColor}" stroke-width="2.8"/>
+                <rect x="17" y="25" width="30" height="17" rx="7" fill="#060a18" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+                ${eyes}
+                <rect x="23" y="51" width="18" height="5" rx="2.5" fill="${visorColor}" opacity="0.65"/>
+            </svg>`;
+        }
+
+        function goalSVG() {
+            return `<svg class="goal-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <line x1="12" y1="42" x2="12" y2="8" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M14 9 L38 15 L14 25 Z" fill="#10b981" stroke="#6ee7b7" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="12" cy="7.5" r="2.5" fill="#fbbf24"/>
+                <ellipse cx="12" cy="42" rx="7" ry="2.2" fill="rgba(16,185,129,0.5)"/>
+            </svg>`;
+        }
+
+        // ========================
+        // GAME STATE & PERSISTENCE
+        // ========================
+        const wrap = document.getElementById("wrap");
+        const card = document.getElementById("card");
+        const overlayRoot = document.getElementById("overlayRoot");
+
+        let player = localStorage.getItem("robotMazePlayer") || "";
+        let levelNo = 0, program = [], running = false, timer = null, position = null;
+        let fastMode = false;
+        let activeSector = 0;
+        let stars = JSON.parse(localStorage.getItem("robotMazeStars") || "{}");
+        let demoRunning = false, demoTimer = null, demoProgram = [], demoPos = null;
+
+        function isTutorialDone() {
+            return localStorage.getItem("robotNexTutorialDone") === "1";
+        }
+        function markTutorialDone() {
+            localStorage.setItem("robotNexTutorialDone", "1");
+        }
+
+        function unlocked() {
+            return Math.max(0, Math.min(LEVELS.length - 1,
+                Number(localStorage.getItem("robotMazeUnlocked") || 0)));
+        }
+        function totalStars() {
+            return Object.values(stars).reduce((a, b) => a + Number(b || 0), 0);
+        }
+        function completedCount() {
+            return Object.values(stars).filter(v => Number(v) > 0).length;
+        }
+        function save() {
+            localStorage.setItem("robotMazeStars", JSON.stringify(stars));
+            localStorage.setItem("robotMazeUnlocked", String(
+                Math.max(unlocked(), Math.min(levelNo + 1, LEVELS.length - 1))
+            ));
+        }
+        function stop() {
+            running = false;
+            if (timer) { clearInterval(timer); timer = null; }
+            demoRunning = false;
+            if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+        }
+        function clearOverlay() {
+            overlayRoot.innerHTML = "";
+        }
+        function backButton() {
+            return '<button class="back" id="back" aria-label="Back to Levels">← BACK TO LEVELS</button>';
+        }
+        function escapeHTML(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            })[c]);
+        }
+
+        // ========================
+        // ROBOTNEX WEBSITE NAVIGATION, PREVIEW & SETTINGS
+        // ========================
+        const siteShell = document.getElementById("siteShell");
+        let particlesEnabled = true;
+        let currentNavKey = "hero";
+
+        function setActiveNav(key) {
+            currentNavKey = key;
+            document.querySelectorAll("[data-nav]").forEach(el => {
+                if (el.classList.contains("nav-link")) {
+                    el.classList.toggle("active", el.dataset.nav === key);
+                }
+            });
+        }
+
+        function renderPreviewShowcase() {
+            const mount = document.getElementById("previewMazeMount");
+            if (!mount) return;
+            const L = LEVELS[3]; // 7x7 Dead-End Maze
+            const N = L.m.length;
+            const visitedKeys = new Set(["0,0", "0,1", "0,2", "0,3", "1,3", "2,3", "2,2"]);
+            let cells = "";
+            L.m.forEach((row, r) => [...row].forEach((ch, c) => {
+                let cls = ch === "#" ? "cell wall" : ch === "G" ? "cell goal" : ch === "S" ? "cell start" : "cell";
+                if (visitedKeys.has(r + "," + c) && ch !== "#" && ch !== "G") cls += " visited";
+                const inner = ch === "G" ? goalSVG() : (r === 2 && c === 1) ? `<div style="width:82%;height:82%">${robotSVG("normal")}</div>` : "";
+                cells += `<div class="${cls}">${inner}</div>`;
+            }));
+            mount.innerHTML = `<div class="grid" style="--n:${N}">${cells}</div>`;
+        }
+
+        function renderLevelPreview() {
+            const grid = document.getElementById("lpGrid");
+            const sub = document.getElementById("lpSubtext");
+            if (!grid) return;
+            const open = unlocked();
+            if (sub) {
+                sub.textContent = `Currently unlocked: ${open + 1} / ${LEVELS.length} missions · Total stars earned: ${totalStars()} / 1500`;
+            }
+            const items = [];
+            for (let i = 0; i < 6; i++) {
+                const L = LEVELS[i];
+                const isLocked = i > open;
+                const isNext = i === open;
+                const s = Number(stars[i] || 0);
+                const cls = ["lp-card"];
+                if (isLocked) cls.push("locked");
+                else if (isNext) cls.push("active-next");
+                items.push(`<div class="${cls.join(" ")}" data-lp="${i}" ${isLocked ? 'aria-disabled="true"' : 'role="button" tabindex="0"'}>
+                    <div class="lp-num">LEVEL ${String(i + 1).padStart(2, "0")} · ${L.m.length}×${L.m.length}</div>
+                    <div class="lp-title">${isLocked ? "🔒 " : ""}${escapeHTML(L.n)}</div>
+                    <div class="lp-stars">${"★".repeat(s)}${"☆".repeat(3 - s)}</div>
+                    <div class="lp-status">${isLocked ? "Locked" : isNext ? "PLAY NEXT" : s ? "Cleared" : "Unlocked"}</div>
+                </div>`);
+            }
+            grid.innerHTML = items.join("");
+            grid.querySelectorAll("[data-lp]").forEach(el => {
+                const go = () => {
+                    const idx = Number(el.dataset.lp);
+                    if (idx <= unlocked()) launchGame("level", idx);
+                };
+                el.onclick = go;
+                el.onkeydown = e => {
+                    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+                };
+            });
+        }
+
+        let currentRoute = "home";
+        let introTimers = [];
+
+        function clearIntroTimers() {
+            introTimers.forEach(id => clearTimeout(id));
+            introTimers = [];
+        }
+
+        function navigateTo(route, replace = false) {
+            const targetHash = "#" + route;
+            if (location.hash === targetHash) {
+                handleRoute(route);
+                return;
+            }
+            if (replace) {
+                history.replaceState(null, "", targetHash);
+                handleRoute(route);
+            } else {
+                location.hash = targetHash;
+            }
+        }
+
+        function handleRoute(rawRoute) {
+            const route = (rawRoute || location.hash.replace(/^#/, "") || "home").trim();
+            if ((running || demoRunning) && route !== currentRoute) {
+                if (!confirm("Leave the active robot run? Your current sequence will be reset.")) {
+                    history.replaceState(null, "", "#" + currentRoute);
+                    return;
+                }
+            }
+            clearIntroTimers();
+            currentRoute = route;
+            const drawer = document.getElementById("mobileDrawer");
+            if (drawer) drawer.classList.remove("open");
+
+            if (route === "intro") {
+                if (siteShell) siteShell.classList.add("hidden");
+                wrap.classList.remove("hidden");
+                showIntro();
+            } else if (route === "levels") {
+                if (siteShell) siteShell.classList.add("hidden");
+                wrap.classList.remove("hidden");
+                if (!player) {
+                    player = "Pilot";
+                    localStorage.setItem("robotMazePlayer", player);
+                }
+                activeSector = Math.floor(unlocked() / 50);
+                setActiveNav("levels");
+                showLevels();
+            } else if (route.startsWith("play-")) {
+                const idx = parseInt(route.slice(5), 10);
+                if (!Number.isNaN(idx) && idx >= 0 && idx < LEVELS.length && idx <= unlocked()) {
+                    if (siteShell) siteShell.classList.add("hidden");
+                    wrap.classList.remove("hidden");
+                    if (!player) {
+                        player = "Pilot";
+                        localStorage.setItem("robotMazePlayer", player);
+                    }
+                    levelNo = idx;
+                    setActiveNav("levels");
+                    level();
+                } else {
+                    navigateTo("levels", true);
+                    return;
+                }
+            } else {
+                // Default: Page 1 - Home / Landing
+                stop();
+                clearOverlay();
+                if (siteShell) siteShell.classList.remove("hidden");
+                wrap.classList.add("hidden");
+                setActiveNav("hero");
+                renderPreviewShowcase();
+                renderLevelPreview();
+                const nameInput = document.getElementById("heroPlayerName");
+                if (nameInput && player && !nameInput.value) nameInput.value = player;
+            }
+            if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        window.addEventListener("hashchange", () => handleRoute());
+
+        function showLanding(scrollTarget = "", navKey = "hero") {
+            if (currentRoute !== "home") {
+                navigateTo("home");
+            } else {
+                setActiveNav(navKey);
+                const drawer = document.getElementById("mobileDrawer");
+                if (drawer) drawer.classList.remove("open");
+            }
+            if (scrollTarget) {
+                setTimeout(() => {
+                    const target = document.getElementById(scrollTarget);
+                    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth" });
+                }, 60);
+            }
+        }
+
+        function launchGame(target = "intro", targetLevel = 0) {
+            sound.click();
+            if (target === "tutorial" || target === "intro" || target === "home") {
+                const nameInput = document.getElementById("heroPlayerName");
+                const errEl = document.getElementById("heroNameError");
+                const entered = nameInput ? nameInput.value.trim() : "";
+                const chosenName = entered || player;
+                if (!chosenName) {
+                    if (currentRoute !== "home") {
+                        navigateTo("home");
+                    }
+                    setTimeout(() => {
+                        const inp = document.getElementById("heroPlayerName");
+                        const err = document.getElementById("heroNameError");
+                        if (err) err.style.display = "block";
+                        if (inp) {
+                            inp.focus();
+                            inp.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }
+                    }, 50);
+                    return;
+                }
+                if (errEl) errEl.style.display = "none";
+                player = chosenName;
+                localStorage.setItem("robotMazePlayer", player);
+                navigateTo("intro");
+            } else if (target === "levels") {
+                navigateTo("levels");
+            } else if (target === "level") {
+                navigateTo("play-" + targetLevel);
+            } else {
+                navigateTo("intro");
+            }
+        }
+
+        // ========================
+        // 2. PAGE 2: AUTOMATIC ANIMATED GAME INTRODUCTION
+        // ========================
+        function showIntro() {
+            stop();
+            clearOverlay();
+            clearIntroTimers();
+            wrap.classList.add("narrow");
+            setActiveNav("how");
+
+            const INTRO_STEPS = [
+                {
+                    title: "1. Meet Your Robot",
+                    desc: "This is NEX-01, your autonomous maze explorer. Your mission is to guide it safely to the glowing green goal.",
+                    botPos: [0, 0],
+                    litCmd: "",
+                    queue: [],
+                    runLit: false,
+                    goalLit: false
+                },
+                {
+                    title: "2. Understand the Maze",
+                    desc: "Dark cyber walls block your path. Plan a clear route from the start tile to the destination tile.",
+                    botPos: [0, 0],
+                    litCmd: "",
+                    queue: [],
+                    runLit: false,
+                    goalLit: true
+                },
+                {
+                    title: "3. Select Movement Commands",
+                    desc: "Use UP, DOWN, LEFT, and RIGHT command blocks to tell your robot which way to move.",
+                    botPos: [0, 0],
+                    litCmd: "R",
+                    queue: ["➡️"],
+                    runLit: false,
+                    goalLit: false
+                },
+                {
+                    title: "4. Arrange Commands in Order",
+                    desc: "Stack commands in Sequence Memory in the exact order the robot should execute them.",
+                    botPos: [0, 0],
+                    litCmd: "D",
+                    queue: ["➡️", "➡️", "⬇️", "⬇️"],
+                    runLit: false,
+                    goalLit: false
+                },
+                {
+                    title: "5. Press RUN to Move the Robot",
+                    desc: "Hit RUN and watch NEX-01 execute your sequence step-by-step through the maze!",
+                    botPos: [0, 2],
+                    litCmd: "",
+                    queue: ["➡️", "➡️", "⬇️", "⬇️"],
+                    runLit: true,
+                    goalLit: false
+                },
+                {
+                    title: "6. Reach the Destination!",
+                    desc: "Arrive at the green goal tile to complete the mission, earn stars, and unlock the next level.",
+                    botPos: [2, 2],
+                    litCmd: "",
+                    queue: ["➡️", "➡️", "⬇️", "⬇️"],
+                    runLit: false,
+                    goalLit: true
+                }
+            ];
+
+            card.innerHTML = `
+                <div class="intro-shell">
+                    <div class="eyebrow">MISSION BRIEFING · PILOT ${escapeHTML((player || "Pilot").toUpperCase())}</div>
+                    <h2 class="screen-title">Welcome, ${escapeHTML(player || "Pilot")}!</h2>
+
+                    <div class="intro-step-dots" id="introDots">
+                        ${INTRO_STEPS.map((_, i) => `<span class="intro-step-dot${i === 0 ? " active" : ""}" data-dot="${i}"></span>`).join("")}
+                    </div>
+
+                    <div class="intro-step-card" id="introStepCard">
+                        <div style="font-family:var(--font-display);font-size:15px;font-weight:800;color:var(--cyan);margin-bottom:4px" id="introStepTitle"></div>
+                        <p class="sub-center" style="margin:0;font-size:13.5px" id="introStepDesc"></p>
+                    </div>
+
+                    <div class="intro-mini-stage">
+                        <div class="intro-mini-maze" id="introMiniMaze">
+                            <div class="intro-mini-cell"></div>
+                            <div class="intro-mini-cell"></div>
+                            <div class="intro-mini-cell"></div>
+                            <div class="intro-mini-cell wall"></div>
+                            <div class="intro-mini-cell wall"></div>
+                            <div class="intro-mini-cell"></div>
+                            <div class="intro-mini-cell"></div>
+                            <div class="intro-mini-cell wall"></div>
+                            <div class="intro-mini-cell goal" id="introGoalCell">${goalSVG()}</div>
+                            <div class="intro-mini-bot" id="introMiniBot">${robotSVG("normal")}</div>
+                        </div>
+
+                        <div class="intro-cmd-demo">
+                            <div class="intro-cmd-row">
+                                <span class="intro-cmd-chip" id="chipU">⬆️ UP</span>
+                                <span class="intro-cmd-chip" id="chipD">⬇️ DOWN</span>
+                                <span class="intro-cmd-chip" id="chipL">⬅️ LEFT</span>
+                                <span class="intro-cmd-chip" id="chipR">➡️ RIGHT</span>
+                            </div>
+                            <div class="intro-queue-box" id="introQueueBox">
+                                <span style="font-size:11px;color:var(--muted)">Sequence Memory</span>
+                            </div>
+                            <div class="intro-cmd-chip" id="chipRun" style="padding:6px 18px">▶ RUN</div>
+                        </div>
+                    </div>
+
+                    <div class="intro-actions" style="margin-top:16px">
+                        <button type="button" class="alt" id="replayIntroBtn">🔄 REPLAY</button>
+                        <button type="button" class="alt" id="skipIntroBtn">⏭ SKIP</button>
+                        <button type="button" class="btn-play-hero" id="nextToLevelsBtn" style="display:none">NEXT →</button>
+                    </div>
+                </div>`;
+
+            function applyIntroStep(idx) {
+                const s = INTRO_STEPS[idx];
+                const stepCard = document.getElementById("introStepCard");
+                const titleEl = document.getElementById("introStepTitle");
+                const descEl = document.getElementById("introStepDesc");
+                const botEl = document.getElementById("introMiniBot");
+                const queueEl = document.getElementById("introQueueBox");
+                const goalEl = document.getElementById("introGoalCell");
+                if (!stepCard || !titleEl || !descEl || !botEl) return;
+
+                stepCard.classList.add("fading");
+                setTimeout(() => {
+                    titleEl.textContent = s.title;
+                    descEl.textContent = s.desc;
+                    stepCard.classList.remove("fading");
+                }, 160);
+
+                document.querySelectorAll("#introDots .intro-step-dot").forEach((dot, i) => {
+                    dot.classList.toggle("active", i === idx);
+                    dot.classList.toggle("done", i < idx);
+                });
+
+                const [r, c] = s.botPos;
+                botEl.style.transform = `translate(${c * 52}px, ${r * 52}px)`;
+
+                ["U", "D", "L", "R"].forEach(k => {
+                    const chip = document.getElementById("chip" + k);
+                    if (chip) chip.classList.toggle("lit", s.litCmd === k);
+                });
+                const runChip = document.getElementById("chipRun");
+                if (runChip) runChip.classList.toggle("lit", s.runLit);
+                if (goalEl) goalEl.style.boxShadow = s.goalLit ? "0 0 18px rgba(34, 197, 94, 0.7)" : "";
+
+                if (queueEl) {
+                    queueEl.innerHTML = s.queue.length
+                        ? s.queue.map(q => `<span style="font-size:16px">${q}</span>`).join("")
+                        : `<span style="font-size:11px;color:var(--muted)">Sequence Memory</span>`;
+                }
+                if (idx === INTRO_STEPS.length - 1) {
+                    const nextBtn = document.getElementById("nextToLevelsBtn");
+                    if (nextBtn) nextBtn.style.display = "inline-flex";
+                }
+            }
+
+            function runIntroSequence() {
+                clearIntroTimers();
+                const nextBtn = document.getElementById("nextToLevelsBtn");
+                if (nextBtn) nextBtn.style.display = "none";
+                INTRO_STEPS.forEach((_, i) => {
+                    const t = setTimeout(() => applyIntroStep(i), i * 2200);
+                    introTimers.push(t);
+                });
+            }
+
+            runIntroSequence();
+
+            document.getElementById("replayIntroBtn").onclick = () => {
+                sound.click();
+                runIntroSequence();
+            };
+            document.getElementById("skipIntroBtn").onclick = () => {
+                sound.click();
+                markTutorialDone();
+                navigateTo("levels");
+            };
+            document.getElementById("nextToLevelsBtn").onclick = () => {
+                sound.click();
+                markTutorialDone();
+                navigateTo("levels");
+            };
+        }
+
+        // ========================
+        // 3, 4 & 5. INTERACTIVE DEMO GAME & STEP-BY-STEP TUTORIAL
+        // ========================
+        function startTutorial() {
+            stop();
+            clearOverlay();
+            wrap.classList.remove("narrow");
+            setActiveNav("how");
+
+            const DEMO_MAP = [
+                "#.G.#",
+                "S##.#",
+                "....#",
+                "#.#.#",
+                "#####"
+            ];
+            const DEMO_START = [1, 0];
+            const DEMO_MAX = 14;
+            const N = DEMO_MAP.length;
+            demoProgram = [];
+            let tutStep = 1;
+
+            const STEP_DATA = {
+                1: {
+                    title: "Meet your robot!",
+                    desc: "This is your autonomous bot on the glowing start pad. Guide it past the walls to the green flag.",
+                    focus: "maze"
+                },
+                2: {
+                    title: "Choose the direction.",
+                    desc: "Tap any arrow button below (try ⬇️ first to step around the barrier!).",
+                    focus: "palette"
+                },
+                3: {
+                    title: "Add commands to the program.",
+                    desc: "Build your sequence! Optimal demo route: ⬇️ ➡️ ➡️ ➡️ ⬆️ ⬆️ ⬅️",
+                    focus: "program"
+                },
+                4: {
+                    title: "Press RUN to execute.",
+                    desc: "Click ▶ RUN PROGRAM to test your code, or use ↻ Reset anytime.",
+                    focus: "run"
+                },
+                5: {
+                    title: "Reach the goal and complete the mission!",
+                    desc: "Watch your robot follow every instruction toward the target flag!",
+                    focus: "goal"
+                }
+            };
+
+            let cells = "";
+            DEMO_MAP.forEach((row, r) => [...row].forEach((ch, c) => {
+                const cls = ch === "#" ? "cell wall" : ch === "G" ? "cell goal" : ch === "S" ? "cell start" : "cell";
+                const inner = ch === "G" ? goalSVG() : "";
+                cells += `<div class="${cls}" data-r="${r}" data-c="${c}">${inner}</div>`;
+            }));
+
+            card.innerHTML = `
+                <div class="topline">
+                    <div class="topline-left">
+                        <button type="button" class="back" id="tutBackBtn">← Intro</button>
+                        <div class="lvl-badge">
+                            <span class="lvl-kicker">INTERACTIVE TRAINING · 5×5 DEMO</span>
+                            <span class="lvl-name">TUTORIAL MISSION</span>
+                        </div>
+                    </div>
+                    <button type="button" class="alt" id="tutSkipTopBtn" style="padding:8px 13px;font-size:12px">Skip →</button>
+                </div>
+
+                <div class="tutorial-banner" id="tutBanner">
+                    <div class="tut-step-info">
+                        <span class="tut-step-badge" id="tutStepBadge">STEP 1 / 5</span>
+                        <div class="tut-step-text">
+                            <strong id="tutStepTitle">Meet your robot!</strong>
+                            <span id="tutStepDesc"></span>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                        <div class="step-pills" id="tutStepPills">
+                            ${[1, 2, 3, 4, 5].map(n => `<span class="step-dot" data-dot="${n}"></span>`).join("")}
+                        </div>
+                        <button type="button" class="alt" id="tutNextStepBtn" style="padding:7px 12px;font-size:12px">Next →</button>
+                    </div>
+                </div>
+
+                <div class="game-layout">
+                    <div class="maze-stage">
+                        <div class="maze-meta-bar">
+                            <span>DEMO ROUTE: <strong style="color:var(--ink)">7 STEPS</strong></span>
+                            <span style="color:var(--cyan)">GOAL: GREEN FLAG</span>
+                        </div>
+                        <div class="grid-frame" id="demoGridFrame">
+                            <div class="grid" id="demoMaze" style="--n:${N}">
+                                ${cells}
+                                <div class="robot" id="demoRb">
+                                    <div class="robot-inner" id="demoRbInner">${robotSVG("normal")}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="console-panel">
+                        <div id="demoPaletteWrap">
+                            <div class="section-head" style="margin-bottom:8px">
+                                <span class="section-title">Command Buttons</span>
+                                <span class="section-title" style="color:var(--cyan)">Plan Your Path</span>
+                            </div>
+                            <div class="palette">
+                                <button type="button" class="dir-btn" data-demo-dir="U" aria-label="Move Up">⬆️<span class="cmd-lbl">UP</span></button>
+                                <button type="button" class="dir-btn" data-demo-dir="D" aria-label="Move Down">⬇️<span class="cmd-lbl">DOWN</span></button>
+                                <button type="button" class="dir-btn" data-demo-dir="L" aria-label="Move Left">⬅️<span class="cmd-lbl">LEFT</span></button>
+                                <button type="button" class="dir-btn" data-demo-dir="R" aria-label="Move Right">➡️<span class="cmd-lbl">RIGHT</span></button>
+                            </div>
+                        </div>
+
+                        <div id="demoProgramWrap">
+                            <div class="section-head" style="margin-bottom:6px">
+                                <span class="section-title">Program Sequence</span>
+                                <span class="section-title" id="demoCount">0 / ${DEMO_MAX}</span>
+                            </div>
+                            <div class="program-wrap">
+                                <div class="program" id="demoProgram"></div>
+                                <div class="program-footer">
+                                    <span>Hint: ⬇️ ➡️ ➡️ ➡️ ⬆️ ⬆️ ⬅️</span>
+                                    <span>Tap block to remove</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button type="button" class="primary-run" id="demoRun">▶ RUN</button>
+                        </div>
+                        <div class="actions-secondary" style="grid-template-columns:1fr 1fr">
+                            <button type="button" class="alt" id="demoUndo">↩ Undo</button>
+                            <button type="button" class="alt" id="demoReset">↻ Reset</button>
+                        </div>
+                        <div class="msg" id="demoMsg">Follow the highlighted step above to guide your robot!</div>
+                    </div>
+                </div>`;
+
+            function placeDemo(r, c, bounce = false) {
+                demoPos = [r, c];
+                const rb = document.getElementById("demoRb");
+                const maze = document.getElementById("demoMaze");
+                if (!rb || !maze) return;
+                const target = maze.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+                if (target && target.offsetWidth > 0) {
+                    rb.style.left = `${target.offsetLeft}px`;
+                    rb.style.top = `${target.offsetTop}px`;
+                    rb.style.width = `${target.offsetWidth}px`;
+                    rb.style.height = `${target.offsetHeight}px`;
+                    if (bounce) {
+                        target.classList.add("visited");
+                        rb.classList.remove("step-bounce");
+                        void rb.offsetWidth;
+                        rb.classList.add("step-bounce");
+                    }
+                } else {
+                    rb.style.left = `calc(${c * 100 / N}% + 4px)`;
+                    rb.style.top = `calc(${r * 100 / N}% + 4px)`;
+                    rb.style.width = `calc(${100 / N}% - 4px)`;
+                    rb.style.height = `calc(${100 / N}% - 4px)`;
+                }
+            }
+
+            function setDemoMood(mood) {
+                const rb = document.getElementById("demoRb");
+                const inner = document.getElementById("demoRbInner");
+                if (!rb || !inner) return;
+                rb.classList.remove("happy", "dizzy");
+                if (mood === "happy" || mood === "dizzy") rb.classList.add(mood);
+                inner.innerHTML = robotSVG(mood);
+            }
+
+            function demoMessage(text, toneType = "") {
+                const el = document.getElementById("demoMsg");
+                if (!el) return;
+                el.className = "msg" + (toneType ? " " + toneType : "");
+                el.textContent = text;
+            }
+
+            function updateTutUI(stepNum) {
+                tutStep = stepNum;
+                const info = STEP_DATA[tutStep];
+                const badge = document.getElementById("tutStepBadge");
+                const title = document.getElementById("tutStepTitle");
+                const desc = document.getElementById("tutStepDesc");
+                const nextBtn = document.getElementById("tutNextStepBtn");
+                if (badge) badge.textContent = `STEP ${tutStep} / 5`;
+                if (title) title.textContent = info.title;
+                if (desc) desc.textContent = info.desc;
+                if (nextBtn) nextBtn.style.display = tutStep < 4 ? "inline-flex" : "none";
+
+                card.querySelectorAll("[data-dot]").forEach(dot => {
+                    const n = Number(dot.dataset.dot);
+                    dot.classList.toggle("done", n < tutStep);
+                    dot.classList.toggle("active", n === tutStep);
+                });
+
+                const targets = {
+                    maze: document.getElementById("demoGridFrame"),
+                    palette: document.getElementById("demoPaletteWrap"),
+                    program: document.getElementById("demoProgramWrap"),
+                    run: document.getElementById("demoRun"),
+                    goal: document.querySelector("#demoMaze .cell.goal")
+                };
+                Object.values(targets).forEach(el => { if (el) el.classList.remove("tut-highlight"); });
+                if (targets[info.focus]) targets[info.focus].classList.add("tut-highlight");
+            }
+
+            function drawDemo(active = -1) {
+                const el = document.getElementById("demoProgram");
+                if (!el) return;
+                el.innerHTML = demoProgram.length ? demoProgram.map((d, i) =>
+                    `<span class="block ${i === active ? "now" : ""}" data-didx="${i}" title="Tap to remove">${ICON[d]}</span>`
+                ).join("") : '<span class="tiny" style="margin:auto">Tap arrows above to add commands...</span>';
+                const cnt = document.getElementById("demoCount");
+                if (cnt) cnt.textContent = `${demoProgram.length} / ${DEMO_MAX}`;
+                if (!demoRunning) {
+                    el.querySelectorAll("[data-didx]").forEach(b => {
+                        b.onclick = () => {
+                            if (demoRunning) return;
+                            demoProgram.splice(Number(b.dataset.didx), 1);
+                            sound.click();
+                            drawDemo();
+                        };
+                    });
+                }
+            }
+
+            function addDemo(dir) {
+                if (demoRunning || overlayRoot.innerHTML) return;
+                if (demoProgram.length >= DEMO_MAX) {
+                    demoMessage("⚠️ Demo memory full! Press Reset or remove a block.", "error");
+                    sound.bump();
+                    return;
+                }
+                demoProgram.push(dir);
+                sound.add();
+                drawDemo();
+                if (tutStep <= 2) updateTutUI(3);
+                else if (tutStep === 3 && demoProgram.length >= 3) updateTutUI(4);
+            }
+
+            function resetDemo(clearCode = true) {
+                if (demoRunning) {
+                    demoRunning = false;
+                    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+                }
+                card.querySelectorAll("button").forEach(b => b.disabled = false);
+                document.querySelectorAll("#demoMaze .cell.visited, #demoMaze .cell.hit-wall").forEach(el => {
+                    el.classList.remove("visited", "hit-wall");
+                });
+                setDemoMood("normal");
+                placeDemo(DEMO_START[0], DEMO_START[1]);
+                if (clearCode) {
+                    demoProgram = [];
+                    drawDemo();
+                    updateTutUI(2);
+                    demoMessage("Demo reset! Build your sequence and press RUN.");
+                } else {
+                    drawDemo();
+                    updateTutUI(demoProgram.length ? 4 : 2);
+                }
+            }
+
+            function runDemo() {
+                if (demoRunning || overlayRoot.innerHTML) return;
+                if (!demoProgram.length) {
+                    demoMessage("Add at least one arrow command before pressing RUN!", "error");
+                    sound.bump();
+                    updateTutUI(2);
+                    return;
+                }
+                demoRunning = true;
+                sound.click();
+                card.querySelectorAll("button").forEach(b => b.disabled = true);
+                document.querySelectorAll("#demoMaze .cell.visited, #demoMaze .cell.hit-wall").forEach(el => {
+                    el.classList.remove("visited", "hit-wall");
+                });
+                setDemoMood("normal");
+                placeDemo(DEMO_START[0], DEMO_START[1], true);
+                updateTutUI(5);
+                demoMessage("🤖 Robot executing your program...", "running");
+
+                let r = DEMO_START[0], c = DEMO_START[1], step = 0;
+                demoTimer = setInterval(() => {
+                    if (step >= demoProgram.length) {
+                        demoRunning = false;
+                        clearInterval(demoTimer); demoTimer = null;
+                        sound.bump();
+                        setDemoMood("dizzy");
+                        demoMessage("Almost! Program ended before reaching the goal. Add more moves or Reset!", "error");
+                        setTimeout(() => {
+                            if (!document.getElementById("demoRb")) return;
+                            resetDemo(false);
+                        }, 900);
+                        return;
+                    }
+                    const dir = demoProgram[step];
+                    drawDemo(step++);
+                    const [dr, dc] = DIRS[dir], nr = r + dr, nc = c + dc;
+                    if (nr < 0 || nc < 0 || nr >= N || nc >= N || DEMO_MAP[nr][nc] === "#") {
+                        demoRunning = false;
+                        clearInterval(demoTimer); demoTimer = null;
+                        sound.bump();
+                        setDemoMood("dizzy");
+                        const hitCell = document.querySelector(`#demoMaze .cell[data-r="${nr}"][data-c="${nc}"]`);
+                        if (hitCell) hitCell.classList.add("hit-wall");
+                        const frame = document.getElementById("demoGridFrame");
+                        if (frame) { frame.classList.remove("shake"); void frame.offsetWidth; frame.classList.add("shake"); }
+                        demoMessage("💥 Oops! Robot hit a wall. Use Undo or Reset and try again!", "error");
+                        setTimeout(() => {
+                            if (!document.getElementById("demoRb")) return;
+                            resetDemo(false);
+                        }, 950);
+                        return;
+                    }
+                    r = nr; c = nc;
+                    placeDemo(r, c, true);
+                    sound.step();
+                    if (DEMO_MAP[r][c] === "G") {
+                        demoRunning = false;
+                        clearInterval(demoTimer); demoTimer = null;
+                        setTimeout(() => {
+                            setDemoMood("happy");
+                            sound.win();
+                            celebrate();
+                            markTutorialDone();
+                            card.querySelectorAll("button").forEach(b => b.disabled = false);
+                            demoMessage("🎉 Mission completed! You're ready for the real adventure!");
+                            overlayRoot.innerHTML = `
+                                <div class="modal-backdrop" id="demoWinBackdrop">
+                                    <div class="modal-card win-modal" role="dialog" aria-modal="true">
+                                        <div class="eyebrow" style="color:var(--ok)">TRAINING COMPLETE</div>
+                                        <div class="modal-bot">${robotSVG("happy")}</div>
+                                        <h2 class="modal-title">MISSION COMPLETED!</h2>
+                                        <div class="star-showcase">
+                                            <span class="star-item lit">★</span>
+                                            <span class="star-item lit">★</span>
+                                            <span class="star-item lit">★</span>
+                                        </div>
+                                        <p class="sub-center" style="margin-bottom:16px">Great job! You're ready for the real adventure.</p>
+                                        <div class="modal-actions">
+                                            <button type="button" class="primary-run" id="continueToLevelsBtn">CONTINUE TO LEVELS ➜</button>
+                                            <button type="button" class="alt" id="replayDemoBtn">↻ Replay Demo</button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            document.getElementById("continueToLevelsBtn").onclick = () => {
+                                sound.click();
+                                clearOverlay();
+                                if (!player) {
+                                    player = "Pilot";
+                                    localStorage.setItem("robotMazePlayer", player);
+                                }
+                                activeSector = Math.floor(unlocked() / 50);
+                                setActiveNav("levels");
+                                showLevels();
+                            };
+                            document.getElementById("replayDemoBtn").onclick = () => {
+                                sound.click();
+                                clearOverlay();
+                                startTutorial();
+                            };
+                        }, 260);
+                    }
+                }, 320);
+            }
+
+            card.querySelectorAll("[data-demo-dir]").forEach(btn => {
+                btn.onclick = () => addDemo(btn.dataset.demoDir);
+            });
+            document.getElementById("demoRun").onclick = runDemo;
+            document.getElementById("demoUndo").onclick = () => {
+                if (!demoRunning && demoProgram.length) {
+                    demoProgram.pop();
+                    drawDemo();
+                    sound.click();
+                }
+            };
+            document.getElementById("demoReset").onclick = () => {
+                sound.click();
+                resetDemo(true);
+            };
+            document.getElementById("tutNextStepBtn").onclick = () => {
+                sound.click();
+                if (tutStep < 4) updateTutUI(tutStep + 1);
+            };
+            document.getElementById("tutBackBtn").onclick = () => {
+                sound.click();
+                showIntro();
+            };
+            document.getElementById("tutSkipTopBtn").onclick = () => {
+                sound.click();
+                markTutorialDone();
+                if (!player) {
+                    player = "Pilot";
+                    localStorage.setItem("robotMazePlayer", player);
+                }
+                activeSector = Math.floor(unlocked() / 50);
+                setActiveNav("levels");
+                showLevels();
+            };
+
+            card._demoActions = { addDemo, runDemo, popDemo: () => { if (!demoRunning && demoProgram.length) { demoProgram.pop(); drawDemo(); sound.click(); } }, placeDemo };
+            requestAnimationFrame(() => placeDemo(DEMO_START[0], DEMO_START[1]));
+            drawDemo();
+            updateTutUI(1);
+        }
+
+        function openSettings() {
+            sound.click();
+            setActiveNav("settings");
+            const drawer = document.getElementById("mobileDrawer");
+            if (drawer) drawer.classList.remove("open");
+            overlayRoot.innerHTML = `
+                <div class="modal-backdrop" id="settingsBackdrop">
+                    <div class="modal-card" role="dialog" aria-modal="true" style="max-width:460px">
+                        <div class="eyebrow">SYSTEM PREFERENCES</div>
+                        <h2 class="modal-title" style="color:#ffffff;margin-bottom:14px">GAME SETTINGS</h2>
+                        <div class="setting-row">
+                            <div>
+                                <strong>Synthesizer Sound Effects</strong>
+                                <small>Toggle Web Audio chimes &amp; feedback</small>
+                            </div>
+                            <button type="button" class="alt" id="setSoundBtn">${muted ? "Muted" : "Enabled"}</button>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <strong>Execution Speed</strong>
+                                <small>Robot step tempo inside mazes</small>
+                            </div>
+                            <button type="button" class="alt" id="setSpeedBtn">${fastMode ? "2× Turbo" : "1× Normal"}</button>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <strong>Ambient Space Particles</strong>
+                                <small>Background floating energy motes</small>
+                            </div>
+                            <button type="button" class="alt" id="setParticlesBtn">${particlesEnabled ? "On" : "Off"}</button>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <strong>Interactive Tutorial</strong>
+                                <small>${isTutorialDone() ? "Completed · Replay anytime" : "Not completed yet"}</small>
+                            </div>
+                            <button type="button" class="alt" id="setTutorialBtn" style="padding:8px 12px;font-size:12px">Replay</button>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <strong>Campaign Progress</strong>
+                                <small>${unlocked() + 1} / 500 unlocked · ${totalStars()} / 1500 ⭐</small>
+                            </div>
+                            <button type="button" class="danger-btn" id="setResetBtn" style="padding:8px 12px;font-size:12px">Reset</button>
+                        </div>
+                        <div class="modal-actions" style="margin-top:16px">
+                            <button type="button" id="closeSettingsBtn">DONE</button>
+                        </div>
+                    </div>
+                </div>`;
+
+            document.getElementById("setSoundBtn").onclick = () => {
+                document.getElementById("sound").click();
+            };
+            document.getElementById("setSpeedBtn").onclick = () => {
+                fastMode = !fastMode;
+                sound.click();
+                document.getElementById("setSpeedBtn").textContent = fastMode ? "2× Turbo" : "1× Normal";
+                const sb = document.getElementById("speedBtn");
+                if (sb) sb.textContent = fastMode ? "⚡ 2× SPEED" : "▶ 1× SPEED";
+                const rb = document.getElementById("rb");
+                if (rb) rb.classList.toggle("fast", fastMode);
+            };
+            document.getElementById("setParticlesBtn").onclick = () => {
+                particlesEnabled = !particlesEnabled;
+                sound.click();
+                document.getElementById("setParticlesBtn").textContent = particlesEnabled ? "On" : "Off";
+                const bgc = document.getElementById("bgParticles");
+                if (bgc) bgc.style.opacity = particlesEnabled ? "1" : "0";
+            };
+            document.getElementById("setTutorialBtn").onclick = () => {
+                clearOverlay();
+                launchGame("tutorial");
+            };
+            document.getElementById("setResetBtn").onclick = () => {
+                if (!confirm("Reset all unlocked levels and stars?")) return;
+                stars = {};
+                localStorage.removeItem("robotMazeStars");
+                localStorage.setItem("robotMazeUnlocked", "0");
+                levelNo = 0;
+                activeSector = 0;
+                clearOverlay();
+                if (!siteShell.classList.contains("hidden")) renderLevelPreview();
+                else showLevels();
+            };
+            document.getElementById("closeSettingsBtn").onclick = () => {
+                sound.click();
+                clearOverlay();
+                setActiveNav(siteShell.classList.contains("hidden") ? "levels" : "hero");
+            };
+        }
+
+        // Wire Navigation & Homepage CTAs
+        document.getElementById("playGameBtn").onclick = () => launchGame("home");
+        document.getElementById("navPlayBtn").onclick = () => launchGame("home");
+        document.getElementById("mobilePlayBtn").onclick = () => launchGame("home");
+        const previewPlayBtn = document.getElementById("previewPlayBtn");
+        if (previewPlayBtn) previewPlayBtn.onclick = () => launchGame("level", 0);
+        const lpExploreBtn = document.getElementById("lpExploreBtn");
+        if (lpExploreBtn) lpExploreBtn.onclick = () => launchGame("levels");
+        document.getElementById("footerPlayBtn").onclick = () => launchGame("home");
+        document.getElementById("backToSiteBtn").onclick = () => { sound.click(); showLanding("hero", "hero"); };
+        document.getElementById("navBrand").onclick = e => { e.preventDefault(); showLanding("hero", "hero"); };
+        document.getElementById("footerBrand").onclick = () => showLanding("hero", "hero");
+        document.getElementById("navSettingsBtn").onclick = openSettings;
+        document.getElementById("mobileSettingsBtn").onclick = openSettings;
+        document.getElementById("footerSettingsBtn").onclick = openSettings;
+        document.getElementById("navToggle").onclick = () => {
+            document.getElementById("mobileDrawer").classList.toggle("open");
+        };
+        document.querySelectorAll("[data-nav]").forEach(link => {
+            if (link.dataset.nav === "settings") return;
+            link.onclick = e => {
+                e.preventDefault();
+                const key = link.dataset.nav;
+                if (key === "levels") {
+                    navigateTo("levels");
+                    return;
+                }
+                if (key === "how") {
+                    navigateTo("intro");
+                    return;
+                }
+                showLanding("hero", "hero");
+            };
+        });
+
+        addEventListener("scroll", () => {
+            if (!siteShell || siteShell.classList.contains("hidden") || overlayRoot.innerHTML) return;
+            const prevEl = document.getElementById("preview");
+            const lvlEl = document.getElementById("levels-preview");
+            const y = window.scrollY || 0;
+            if (lvlEl && y + 260 >= lvlEl.offsetTop) setActiveNav("levels");
+            else if (prevEl && y + 260 >= prevEl.offsetTop) setActiveNav("how");
+            else setActiveNav("hero");
+        }, { passive: true });
+
+        // Floating Background Particles Engine
+        (function initBgParticles() {
+            const bgCanvas = document.getElementById("bgParticles");
+            if (!bgCanvas || !bgCanvas.getContext) return;
+            const bctx = bgCanvas.getContext("2d");
+            const motes = Array.from({ length: 46 }, () => ({
+                x: Math.random() * innerWidth,
+                y: Math.random() * innerHeight,
+                r: Math.random() * 2 + 0.8,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: -Math.random() * 0.35 - 0.12,
+                a: Math.random() * 0.5 + 0.2,
+                c: Math.random() < 0.65 ? "#00d4ff" : "#818cf8"
+            }));
+            function fitBg() {
+                bgCanvas.width = innerWidth;
+                bgCanvas.height = innerHeight;
+            }
+            fitBg();
+            addEventListener("resize", fitBg);
+            function stepBg() {
+                bctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+                if (particlesEnabled) {
+                    motes.forEach(m => {
+                        m.x += m.vx;
+                        m.y += m.vy;
+                        if (m.y < -10) { m.y = bgCanvas.height + 10; m.x = Math.random() * bgCanvas.width; }
+                        if (m.x < -10) m.x = bgCanvas.width + 10;
+                        if (m.x > bgCanvas.width + 10) m.x = -10;
+                        bctx.save();
+                        bctx.globalAlpha = m.a;
+                        bctx.fillStyle = m.c;
+                        bctx.beginPath();
+                        bctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                        bctx.fill();
+                        bctx.restore();
+                    });
+                }
+                requestAnimationFrame(stepBg);
+            }
+            stepBg();
+        })();
+
+        // ========================
+        // LOGIN / HOME SCREEN
+        // ========================
+        function home() {
+            stop();
+            clearOverlay();
+            wrap.classList.add("narrow");
+            const open = unlocked();
+            const earnedTotal = totalStars();
+            card.innerHTML = `
+                <div class="hero-stage">
+                    <div class="eyebrow">A TINY GAME · A GALACTIC ADVENTURE</div>
+                    <div class="hero-halo">
+                        <div class="hero-bot">${robotSVG("normal")}</div>
+                    </div>
+                    <h2 class="screen-title">COMMAND THE BOT</h2>
+                    <p class="sub-center">Program step-by-step logic sequences, master loops, and conquer 500 cybernetic mazes.</p>
+                    <div class="feature-pills">
+                        <span class="pill cyan">⚡ 500 Levels</span>
+                        <span class="pill">🔁 Loop Logic</span>
+                        <span class="pill gold">⭐ ${earnedTotal} / 1500 Stars</span>
+                        ${player ? `<span class="pill">🔓 Level ${open + 1} Ready</span>` : ""}
+                    </div>
+                </div>
+                <form id="login" class="login-box">
+                    <label class="field-label" for="playerName">Pilot Callsign</label>
+                    <input class="field" id="playerName" maxlength="18" placeholder="Enter your player name" required autocomplete="nickname">
+                    <button type="submit" style="width:100%">LAUNCH MISSION CONTROL 🚀</button>
+                </form>
+                <p class="tiny">Tip: Use Arrow keys + Enter on desktop, or tap command blocks on mobile.</p>`;
+            document.getElementById("playerName").value = player;
+            document.getElementById("login").onsubmit = e => {
+                e.preventDefault();
+                player = document.getElementById("playerName").value.trim();
+                if (!player) return;
+                localStorage.setItem("robotMazePlayer", player);
+                activeSector = Math.floor(unlocked() / 50);
+                sound.click();
+                showLevels();
+            };
+        }
+
+        // ========================
+        // PROFESSIONAL LEVEL SELECT (500 LEVELS IN 10 SECTORS)
+        // ========================
+        function showLevels() {
+            stop();
+            clearOverlay();
+            wrap.classList.remove("narrow");
+            const open = unlocked();
+            const earnedTotal = totalStars();
+            const cleared = completedCount();
+            const pct = Math.round(((open + 1) / LEVELS.length) * 100);
+            if (activeSector < 0 || activeSector > 9) activeSector = Math.floor(open / 50);
+
+            const sectorNames = [
+                "Sector 01 · Boot Grid", "Sector 02 · Neon Core", "Sector 03 · Hyperway",
+                "Sector 04 · Star Forge", "Sector 05 · Quantum Lab", "Sector 06 · Void Rift",
+                "Sector 07 · Laser Matrix", "Sector 08 · Orbit Nexus", "Sector 09 · Cyber Spire",
+                "Sector 10 · Omega Prime"
+            ];
+
+            function renderSectorGrid() {
+                const startIdx = activeSector * 50;
+                const endIdx = Math.min(LEVELS.length, startIdx + 50);
+                const gridEl = document.getElementById("levelGrid");
+                const sectorLabel = document.getElementById("sectorTitle");
+                if (sectorLabel) {
+                    sectorLabel.textContent = `${sectorNames[activeSector]} (Levels ${startIdx + 1}–${endIdx})`;
+                }
+                let html = "";
+                for (let i = startIdx; i < endIdx; i++) {
+                    const L = LEVELS[i];
+                    const locked = i > open;
+                    const s = Number(stars[i] || 0);
+                    const isCurrent = i === open;
+                    const cls = ["tile"];
+                    if (locked) cls.push("locked");
+                    else if (isCurrent) cls.push("current");
+                    else if (s > 0) cls.push("completed");
+
+                    html += `<div class="${cls.join(" ")}" data-level="${i}"
+                        ${locked ? 'aria-disabled="true"' : 'role="button" tabindex="0"'}>
+                        <div class="num">LVL ${String(i + 1).padStart(3, "0")} · ${L.m.length}×${L.m.length}</div>
+                        <div class="name">${locked ? "🔒 " : ""}${escapeHTML(L.n)}</div>
+                        <div class="rating">${"★".repeat(s)}${"☆".repeat(3 - s)}</div>
+                        <div class="note">${locked ? "Locked" : isCurrent ? "NEXT UP" : s ? "Cleared · Replay" : "Ready"}</div>
+                    </div>`;
+                }
+                gridEl.innerHTML = html;
+
+                card.querySelectorAll("[data-level]").forEach(tile => {
+                    const go = () => {
+                        const i = Number(tile.dataset.level);
+                        if (i <= unlocked()) { levelNo = i; sound.click(); level(); }
+                    };
+                    tile.onclick = go;
+                    tile.onkeydown = e => {
+                        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+                    };
+                });
+
+                card.querySelectorAll(".sector-tab").forEach(tab => {
+                    tab.classList.toggle("active", Number(tab.dataset.sector) === activeSector);
+                });
+            }
+
+            card.innerHTML = `
+                <div class="topline">
+                    <div class="topline-left">
+                        ${backButton()}
+                        <div class="lvl-badge">
+                            <span class="lvl-kicker">CAMPAIGN MAP · 500 MISSIONS</span>
+                            <span class="lvl-name">SELECT MISSION</span>
+                        </div>
+                    </div>
+                    <span class="brand">PILOT: ${escapeHTML(player)}</span>
+                </div>
+
+                <div class="campaign-stats">
+                    <div class="stat-card">
+                        <span class="stat-label">Unlocked</span>
+                        <span class="stat-val cyan">${open + 1} / ${LEVELS.length}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Cleared</span>
+                        <span class="stat-val">${cleared} Missions</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Total Stars</span>
+                        <span class="stat-val gold">⭐ ${earnedTotal} / 1500</span>
+                    </div>
+                </div>
+
+                <div class="progress-track" title="Campaign unlock progress: ${pct}%">
+                    <div class="progress-fill" style="width:${pct}%"></div>
+                </div>
+
+                <div class="sector-controls">
+                    <div class="sector-tabs" id="sectorTabs" role="tablist" aria-label="Level sectors">
+                        ${Array.from({ length: 10 }, (_, idx) => {
+                const a = idx * 50 + 1, b = (idx + 1) * 50;
+                const secLocked = idx * 50 > open;
+                return `<button type="button" class="sector-tab ${idx === activeSector ? "active" : ""}" data-sector="${idx}">
+                                ${secLocked ? "🔒 " : ""}${a}–${b}
+                            </button>`;
+            }).join("")}
+                    </div>
+                    <form class="jump-box" id="jumpForm">
+                        <input class="jump-input" id="jumpNum" type="number" min="1" max="${LEVELS.length}" placeholder="Lvl #">
+                        <button type="submit" class="alt jump-btn">GO</button>
+                    </form>
+                </div>
+
+                <div class="section-head" style="margin-bottom:8px">
+                    <span class="section-title" id="sectorTitle"></span>
+                    <span class="section-title">Par &amp; Star System</span>
+                </div>
+
+                <div class="level-grid" id="levelGrid"></div>
+
+                <div class="actions" style="margin-top:16px">
+                    <button class="alt" id="logout">🚪 Switch Pilot</button>
+                    <button class="primary-run" id="continue">▶ CONTINUE LEVEL ${open + 1}</button>
+                </div>`;
+
+            renderSectorGrid();
+
+            document.getElementById("back").onclick = () => { sound.click(); home(); };
+            document.getElementById("logout").onclick = () => {
+                sound.click();
+                player = "";
+                localStorage.removeItem("robotMazePlayer");
+                home();
+            };
+            document.getElementById("continue").onclick = () => {
+                levelNo = open;
+                sound.click();
+                level();
+            };
+            card.querySelectorAll(".sector-tab").forEach(tab => {
+                tab.onclick = () => {
+                    activeSector = Number(tab.dataset.sector);
+                    sound.click();
+                    renderSectorGrid();
+                };
+            });
+            document.getElementById("jumpForm").onsubmit = e => {
+                e.preventDefault();
+                const val = Number(document.getElementById("jumpNum").value);
+                if (!val || val < 1 || val > LEVELS.length) return;
+                const target = val - 1;
+                activeSector = Math.floor(target / 50);
+                sound.click();
+                renderSectorGrid();
+                const tile = card.querySelector(`[data-level="${target}"]`);
+                if (tile) tile.scrollIntoView({ behavior: "smooth", block: "center" });
+            };
+        }
+
+        // ========================
+        // GAMEPLAY SCREEN
+        // ========================
+        function level() {
+            stop();
+            clearOverlay();
+            wrap.classList.remove("narrow");
+            program = [];
+            const L = LEVELS[levelNo], N = L.m.length;
+            let cells = "";
+            L.m.forEach((row, r) => [...row].forEach((ch, c) => {
+                const cls = ch === "#" ? "cell wall" : ch === "G" ? "cell goal" : ch === "S" ? "cell start" : "cell";
+                const inner = ch === "G" ? goalSVG() : "";
+                cells += `<div class="${cls}" data-r="${r}" data-c="${c}">${inner}</div>`;
+            }));
+
+            card.innerHTML = `
+                <div class="topline">
+                    <div class="topline-left">
+                        ${backButton()}
+                        <div class="lvl-badge">
+                            <span class="lvl-kicker">LEVEL ${levelNo + 1} / ${LEVELS.length} · ${N}×${N} GRID</span>
+                            <span class="lvl-name">${escapeHTML(L.n.toUpperCase())}</span>
+                        </div>
+                    </div>
+                    <span class="pill gold">⭐ ${totalStars()}</span>
+                </div>
+
+                <div class="game-layout">
+                    <div class="maze-stage">
+                        <div class="maze-meta-bar">
+                            <span>BEST ROUTE: <strong style="color:var(--ink)">${L.par}</strong> BLOCKS</span>
+                            <button type="button" class="speed-toggle" id="speedBtn">${fastMode ? "⚡ 2× SPEED" : "▶ 1× SPEED"}</button>
+                        </div>
+                        <div class="grid-frame" id="gridFrame">
+                            <div class="grid" id="maze" style="--n:${N}">
+                                ${cells}
+                                <div class="robot ${fastMode ? "fast" : ""}" id="rb">
+                                    <div class="robot-inner" id="rbInner">${robotSVG("normal")}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="console-panel">
+                        <div>
+                            <div class="section-head" style="margin-bottom:8px">
+                                <span class="section-title">Command Deck</span>
+                                <span class="par-meter">
+                                    <span>Proj:</span>
+                                    <span class="par-stars" id="projStars">★★★</span>
+                                </span>
+                            </div>
+                            <div class="palette">
+                                <button type="button" class="dir-btn" data-dir="U" aria-label="Move Up">⬆️<span class="cmd-lbl">UP</span></button>
+                                <button type="button" class="dir-btn" data-dir="D" aria-label="Move Down">⬇️<span class="cmd-lbl">DOWN</span></button>
+                                <button type="button" class="dir-btn" data-dir="L" aria-label="Move Left">⬅️<span class="cmd-lbl">LEFT</span></button>
+                                <button type="button" class="dir-btn" data-dir="R" aria-label="Move Right">➡️<span class="cmd-lbl">RIGHT</span></button>
+                            </div>
+                            <div class="palette-loops">
+                                <button type="button" class="loop" data-loop="2">🔁 ×2</button>
+                                <button type="button" class="loop" data-loop="3">🔁 ×3</button>
+                                <button type="button" class="loop" data-loop="5">🔁 ×5</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="section-head" style="margin-bottom:6px">
+                                <span class="section-title">Sequence Memory</span>
+                                <span class="section-title" style="color:var(--cyan)">Tap block to remove</span>
+                            </div>
+                            <div class="program-wrap">
+                                <div class="program" id="program"></div>
+                                <div class="program-footer">
+                                    <span id="count"></span>
+                                    <span>Par: ${L.par} · Max: ${L.max}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button type="button" class="primary-run" id="run">▶ RUN PROGRAM</button>
+                        </div>
+                        <div class="actions-secondary">
+                            <button type="button" class="alt" id="undo">↩ Undo</button>
+                            <button type="button" class="alt" id="clear">🗑 Clear</button>
+                            <button type="button" class="alt" id="hint">💡 Hint</button>
+                        </div>
+
+                        <div class="msg" id="msg">Use arrow blocks to guide your robot to the flag!</div>
+                    </div>
+                </div>`;
+
+            document.getElementById("back").onclick = () => {
+                sound.click();
+                activeSector = Math.floor(levelNo / 50);
+                navigateTo("levels");
+            };
+            document.getElementById("speedBtn").onclick = () => {
+                if (running) return;
+                fastMode = !fastMode;
+                document.getElementById("speedBtn").textContent = fastMode ? "⚡ 2× SPEED" : "▶ 1× SPEED";
+                const rb = document.getElementById("rb");
+                if (rb) rb.classList.toggle("fast", fastMode);
+                sound.click();
+            };
+            card.querySelectorAll("[data-dir]").forEach(b =>
+                b.onclick = () => add(b.dataset.dir));
+            card.querySelectorAll("[data-loop]").forEach(b =>
+                b.onclick = () => add(Number(b.dataset.loop)));
+            document.getElementById("run").onclick = run;
+            document.getElementById("undo").onclick = () => {
+                if (!running && program.length) { program.pop(); draw(); sound.click(); }
+            };
+            document.getElementById("clear").onclick = () => {
+                if (!running && program.length) {
+                    program = [];
+                    clearTrail();
+                    place(L.start[0], L.start[1]);
+                    draw();
+                    message("Memory cleared. Ready for new code!");
+                    sound.click();
+                }
+            };
+            document.getElementById("hint").onclick = hint;
+
+            requestAnimationFrame(() => place(L.start[0], L.start[1]));
+            draw();
+        }
+
+        function setBotMood(mood) {
+            const rb = document.getElementById("rb");
+            const inner = document.getElementById("rbInner");
+            if (!rb || !inner) return;
+            rb.classList.remove("happy", "dizzy");
+            if (mood === "happy" || mood === "dizzy") rb.classList.add(mood);
+            inner.innerHTML = robotSVG(mood);
+        }
+
+        function clearTrail() {
+            document.querySelectorAll(".cell.visited, .cell.hit-wall").forEach(el => {
+                el.classList.remove("visited", "hit-wall");
+            });
+        }
+
+        function place(r, c, bounce = false) {
+            position = [r, c];
+            const rb = document.getElementById("rb");
+            const maze = document.getElementById("maze");
+            if (!rb || !maze) return;
+            const target = maze.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+            if (target && target.offsetWidth > 0) {
+                rb.style.left = `${target.offsetLeft}px`;
+                rb.style.top = `${target.offsetTop}px`;
+                rb.style.width = `${target.offsetWidth}px`;
+                rb.style.height = `${target.offsetHeight}px`;
+                if (bounce) {
+                    target.classList.add("visited");
+                    rb.classList.remove("step-bounce");
+                    void rb.offsetWidth;
+                    rb.classList.add("step-bounce");
+                }
+            } else {
+                const N = LEVELS[levelNo].m.length;
+                rb.style.left = `calc(${c * 100 / N}% + 4px)`;
+                rb.style.top = `calc(${r * 100 / N}% + 4px)`;
+                rb.style.width = `calc(${100 / N}% - 4px)`;
+                rb.style.height = `calc(${100 / N}% - 4px)`;
+            }
+        }
+
+        addEventListener("resize", () => {
+            if (position && document.getElementById("rb")) {
+                place(position[0], position[1], false);
+            }
+            if (demoPos && document.getElementById("demoRb") && card._demoActions) {
+                card._demoActions.placeDemo(demoPos[0], demoPos[1], false);
+            }
+        });
+
+        function message(text, toneType = "") {
+            const el = document.getElementById("msg");
+            if (!el) return;
+            el.className = "msg" + (toneType ? " " + toneType : "");
+            el.textContent = text;
+        }
+
+        function projectedStars(len, par) {
+            if (len === 0) return "★★★";
+            const s = len <= par ? 3 : len <= par + 3 ? 2 : 1;
+            return "★".repeat(s) + "☆".repeat(3 - s);
+        }
+
+        function draw(active = -1) {
+            const el = document.getElementById("program");
+            if (!el) return;
+            const L = LEVELS[levelNo];
+            el.innerHTML = program.length ? program.map((x, i) => {
+                const isLoop = typeof x === "number";
+                return `<span class="block ${isLoop ? "loop" : ""} ${i === active ? "now" : ""}" data-idx="${i}" title="Click to remove">
+                    ${isLoop ? "🔁×" + x : ICON[x]}</span>`;
+            }).join("") : '<span class="tiny" style="margin:auto">Your program is empty. Add blocks above!</span>';
+
+            if (!running) {
+                el.querySelectorAll(".block").forEach(b => {
+                    b.onclick = () => {
+                        if (running) return;
+                        const idx = Number(b.dataset.idx);
+                        if (typeof program[idx] !== "number" && typeof program[idx + 1] === "number") {
+                            program.splice(idx, 2);
+                        } else {
+                            program.splice(idx, 1);
+                        }
+                        sound.click();
+                        draw();
+                    };
+                });
+            }
+
+            if (active >= 0) {
+                const activeEl = el.querySelector(".block.now");
+                if (activeEl) activeEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+
+            const countEl = document.getElementById("count");
+            if (countEl) countEl.textContent = `Blocks: ${program.length} / ${L.max}`;
+            const projEl = document.getElementById("projStars");
+            if (projEl) projEl.textContent = projectedStars(program.length, L.par);
+        }
+
+        function add(value) {
+            if (running || overlayRoot.innerHTML) return;
+            const L = LEVELS[levelNo];
+            if (program.length >= L.max) {
+                message("⚠️ Memory full (" + L.max + " blocks max)! Remove a block or use a loop.", "error");
+                sound.bump();
+                return;
+            }
+            if (typeof value === "number" && (!program.length || typeof program.at(-1) === "number")) {
+                message("🔁 Place a loop block right after an arrow block!", "error");
+                sound.bump();
+                return;
+            }
+            program.push(value);
+            sound.add();
+            draw();
+            message("Block added. Ready when you are!");
+        }
+
+        function hint() {
+            if (running) return;
+            const p = LEVELS[levelNo].path;
+            message("💡 Next optimal moves: " + [...p.slice(0, 5)].map(x => ICON[x]).join(" ") + (p.length > 5 ? " ..." : ""), "hint");
+            sound.click();
+        }
+
+        // ========================
+        // PROGRAM EXECUTION
+        // ========================
+        function setControlsDisabled(disabled) {
+            card.querySelectorAll("button").forEach(b => b.disabled = disabled);
+        }
+
+        function run() {
+            if (running || !program.length || overlayRoot.innerHTML) return;
+            running = true;
+            sound.click();
+            setControlsDisabled(true);
+            clearTrail();
+            setBotMood("normal");
+
+            const L = LEVELS[levelNo], N = L.m.length, steps = [];
+            program.forEach((x, i) => {
+                if (typeof x === "number") {
+                    const previous = steps.at(-1);
+                    for (let k = 1; k < x; k++) steps.push({ dir: previous.dir, index: i });
+                } else steps.push({ dir: x, index: i });
+            });
+
+            place(L.start[0], L.start[1], true);
+            message("🤖 Executing sequence (" + steps.length + " steps)...", "running");
+
+            let r = L.start[0], c = L.start[1], step = 0;
+            const intervalMs = fastMode ? 175 : 340;
+
+            timer = setInterval(() => {
+                if (step >= steps.length) {
+                    stop();
+                    fail("Program ended before reaching the flag!", "END_OF_CODE", step);
+                    return;
+                }
+                const current = steps[step++];
+                draw(current.index);
+                const [dr, dc] = DIRS[current.dir], nr = r + dr, nc = c + dc;
+                if (nr < 0 || nc < 0 || nr >= N || nc >= N || L.m[nr][nc] === "#") {
+                    stop();
+                    const hitCell = document.querySelector(`.cell[data-r="${nr}"][data-c="${nc}"]`);
+                    if (hitCell) hitCell.classList.add("hit-wall");
+                    fail("Oops! Robot collided with a barrier!", "COLLISION", step);
+                    return;
+                }
+                r = nr; c = nc;
+                place(r, c, true);
+                sound.step();
+                if (L.m[r][c] === "G") {
+                    stop();
+                    setTimeout(win, fastMode ? 180 : 300);
+                }
+            }, intervalMs);
+        }
+
+        // ========================
+        // ATTRACTIVE GAME-OVER (FAIL) & WIN SCREENS
+        // ========================
+        function fail(text, reason = "COLLISION", stepsDone = 0) {
+            sound.bump();
+            setBotMood("dizzy");
+            const frame = document.getElementById("gridFrame");
+            if (frame) {
+                frame.classList.remove("shake");
+                void frame.offsetWidth;
+                frame.classList.add("shake");
+            }
+            message("💥 " + text + " Fix your code and try again.", "error");
+
+            setTimeout(() => {
+                const L = LEVELS[levelNo];
+                overlayRoot.innerHTML = `
+                    <div class="modal-backdrop" id="failBackdrop">
+                        <div class="modal-card fail-modal" role="dialog" aria-modal="true">
+                            <div class="eyebrow" style="color:#fb7185">${reason === "COLLISION" ? "IMPACT DETECTED" : "SIGNAL INCOMPLETE"}</div>
+                            <div class="modal-bot">${robotSVG("dizzy")}</div>
+                            <h2 class="modal-title">MISSION HALTED</h2>
+                            <p class="sub-center" style="margin-bottom:10px">${escapeHTML(text)}</p>
+                            <div class="modal-metrics">
+                                <div class="metric-box">
+                                    <div class="m-lbl">Steps Run</div>
+                                    <div class="m-val">${stepsDone}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="m-lbl">Blocks</div>
+                                    <div class="m-val">${program.length}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="m-lbl">Target Par</div>
+                                    <div class="m-val" style="color:var(--cyan)">${L.par}</div>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" id="fixCodeBtn">🔧 FIX CODE &amp; RETRY</button>
+                                <div class="modal-actions-row">
+                                    <button type="button" class="alt" id="hintFailBtn">💡 Show Hint</button>
+                                    <button type="button" class="alt" id="clearFailBtn">🗑 Clear Code</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const resetToStart = (clearProg = false, showHintAfter = false) => {
+                    clearOverlay();
+                    setBotMood("normal");
+                    clearTrail();
+                    place(L.start[0], L.start[1]);
+                    if (clearProg) program = [];
+                    draw();
+                    setControlsDisabled(false);
+                    if (showHintAfter) hint();
+                    else message(clearProg ? "Memory cleared. Build a fresh route!" : "Edit your blocks and press RUN!");
+                };
+
+                document.getElementById("fixCodeBtn").onclick = () => { sound.click(); resetToStart(false, false); };
+                document.getElementById("hintFailBtn").onclick = () => { sound.click(); resetToStart(false, true); };
+                document.getElementById("clearFailBtn").onclick = () => { sound.click(); resetToStart(true, false); };
+            }, 520);
+        }
+
+        function win() {
+            const L = LEVELS[levelNo], used = program.length;
+            const earned = used <= L.par ? 3 : used <= L.par + 3 ? 2 : 1;
+            stars[levelNo] = Math.max(Number(stars[levelNo] || 0), earned);
+            save();
+            setBotMood("happy");
+            sound.win();
+            celebrate();
+            setControlsDisabled(false);
+
+            const next = levelNo < LEVELS.length - 1;
+            const perfText = earned === 3 ? "Optimal efficiency! Master programmer!" :
+                earned === 2 ? "Great run! Trim a few blocks for 3 stars." :
+                    "Goal reached! Try loops to earn more stars.";
+
+            message("🎉 Level cleared! " + earned + " star" + (earned > 1 ? "s" : "") + " earned!");
+
+            overlayRoot.innerHTML = `
+                <div class="modal-backdrop" id="winBackdrop">
+                    <div class="modal-card win-modal" role="dialog" aria-modal="true">
+                        <div class="eyebrow" style="color:var(--ok)">MISSION ACCOMPLISHED</div>
+                        <div class="modal-bot">${robotSVG("happy")}</div>
+                        <h2 class="modal-title">LEVEL ${levelNo + 1} CLEARED!</h2>
+                        <div class="star-showcase">
+                            ${[1, 2, 3].map(n => `<span class="star-item ${n <= earned ? "lit" : ""}">${n <= earned ? "★" : "☆"}</span>`).join("")}
+                        </div>
+                        <p class="sub-center" style="margin-bottom:8px">${perfText}</p>
+                        <div class="modal-metrics">
+                            <div class="metric-box">
+                                <div class="m-lbl">Blocks Used</div>
+                                <div class="m-val" style="color:${used <= L.par ? "var(--ok)" : "var(--ink)"}">${used}</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="m-lbl">Best Route</div>
+                                <div class="m-val" style="color:var(--cyan)">${L.par}</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="m-lbl">Total Stars</div>
+                                <div class="m-val" style="color:var(--gold)">⭐ ${totalStars()}</div>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="primary-run" id="next">${next ? "NEXT LEVEL ➜" : "SEE GRAND RESULTS 🏆"}</button>
+                            <div class="modal-actions-row">
+                                <button type="button" class="alt" id="levels">🗺️ LEVELS</button>
+                                <button type="button" class="alt" id="replay">↻ REPLAY</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            document.getElementById("next").onclick = () => {
+                sound.click();
+                clearOverlay();
+                if (next) { levelNo++; level(); } else finish();
+            };
+            document.getElementById("levels").onclick = () => {
+                sound.click();
+                clearOverlay();
+                activeSector = Math.floor(levelNo / 50);
+                showLevels();
+            };
+            document.getElementById("replay").onclick = () => {
+                sound.click();
+                clearOverlay();
+                level();
+            };
+        }
+
+        function finish() {
+            stop();
+            clearOverlay();
+            wrap.classList.add("narrow");
+            card.innerHTML = `
+                <div class="trophy-stage">🏆</div>
+                <div class="eyebrow">GALACTIC CODING LEGEND</div>
+                <h2 class="screen-title">YOU SAVED THE ROBOT WORLD!</h2>
+                <p class="sub-center">All 500 missions conquered with precision logic!</p>
+                <div class="earned-big">⭐ ${totalStars()} / 1500</div>
+                <p class="tiny" style="margin-bottom:18px">Every maze solved. Every circuit unlocked.</p>
+                <div class="actions">
+                    <button id="levels">🗺️ LEVEL MAP</button>
+                    <button class="alt" id="again">🔁 RESET CAMPAIGN</button>
+                </div>`;
+            document.getElementById("levels").onclick = () => { sound.click(); showLevels(); };
+            document.getElementById("again").onclick = () => {
+                if (!confirm("Reset all stars and progress?")) return;
+                stars = {};
+                localStorage.removeItem("robotMazeStars");
+                localStorage.setItem("robotMazeUnlocked", "0");
+                levelNo = 0;
+                activeSector = 0;
+                level();
+            };
+            celebrate();
+        }
+
+        // ========================
+        // MULTI-SHAPE CONFETTI ENGINE
+        // ========================
+        const canvas = document.getElementById("confetti");
+        const ctx = canvas.getContext("2d");
+        let pieces = [];
+        function resize() {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+        }
+        resize();
+        addEventListener("resize", resize);
+
+        function celebrate() {
+            const palette = ["#00f0ff", "#fbbf24", "#10b981", "#d946ef", "#818cf8", "#ffffff"];
+            for (let i = 0; i < 150; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 11 + 3;
+                pieces.push({
+                    x: innerWidth / 2,
+                    y: innerHeight / 2 - 40,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 5,
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 14,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    size: Math.random() * 7 + 4,
+                    circle: Math.random() < 0.3,
+                    life: 115 + Math.floor(Math.random() * 35)
+                });
+            }
+        }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces = pieces.filter(p => p.life-- > 0);
+            pieces.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.985;
+                p.vy += 0.28;
+                p.rot += p.vrot;
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, p.life / 25);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                if (p.circle) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                }
+                ctx.restore();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // ========================
+        // KEYBOARD SUPPORT
+        // ========================
+        addEventListener("keydown", e => {
+            if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+            if (overlayRoot.innerHTML) {
+                if (e.key === "Enter") {
+                    const primary = document.getElementById("next") || document.getElementById("fixCodeBtn") || document.getElementById("continueToLevelsBtn");
+                    if (primary) { e.preventDefault(); primary.click(); }
+                } else if (e.key === "Escape") {
+                    const closeBtn = document.getElementById("fixCodeBtn") || document.getElementById("closeSettingsBtn");
+                    if (closeBtn) { e.preventDefault(); closeBtn.click(); }
+                }
+                return;
+            }
+
+            if (document.getElementById("demoRb") && !demoRunning && card._demoActions) {
+                const key = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" }[e.key];
+                if (key) { e.preventDefault(); card._demoActions.addDemo(key); }
+                else if (e.key === "Enter") { e.preventDefault(); card._demoActions.runDemo(); }
+                else if (e.key === "Backspace") { e.preventDefault(); card._demoActions.popDemo(); }
+                return;
+            }
+
+            if (!document.getElementById("rb") || running) return;
+            const key = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" }[e.key];
+            if (key) { e.preventDefault(); add(key); }
+            else if (e.key === "2" || e.key === "3" || e.key === "5") { e.preventDefault(); add(Number(e.key)); }
+            else if (e.key === "Enter") { e.preventDefault(); run(); }
+            else if (e.key === "Backspace") {
+                e.preventDefault();
+                if (program.length) { program.pop(); draw(); sound.click(); }
+            }
+        });
+
+        handleRoute();
+    </script>
+</body>
+
+</html>
