@@ -1,0 +1,4 @@
+# Plain HTML game: no build step, publish the repository root.
+[build]
+  publish = "."
+  command = ""
