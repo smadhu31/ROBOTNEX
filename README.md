@@ -1,70 +1,23 @@
-# 🤖 ROBOTNEX – Maze Robot Game
+# ROBOTNEX
 
-### Think Smart. Code the Path. Reach the Goal!
+ROBOTNEX is a browser-based robot maze puzzle game where players program directional commands to guide their robot to the destination across 500 levels.
 
-## 🌟 About the Project
+## 🎮 Start Game – How It Works
 
-ROBOTNEX is an interactive browser-based maze puzzle game where players guide a robot through challenging mazes using logical thinking and directional commands.
+1. **Enter Your Name on the Welcome Screen**  
+   When you open ROBOTNEX, the starting page displays a name input field with the placeholder **"Enter Your Name"**. Enter your preferred player name to begin.
 
-The game helps improve problem-solving skills, logical reasoning, and programming concepts through fun and engaging gameplay.
+2. **Click Start Game**  
+   Click the **Start Game** button (`LAUNCH MISSION CONTROL 🚀`) to submit your name and start the game.
 
-## 🎮 Features
+3. **Navigate to the Main Game Screen**  
+   After clicking the button, the game transitions from the welcome screen to the main game interface and displays your entered player name.
 
-- 👤 Player Name Entry
-- 🤖 Interactive Robot Gameplay
-- 🧩 Challenging Maze Puzzles
-- 🎯 Direction-Based Commands
-- ⭐ Star Rewards for Completed Levels
-- 🔓 Level Unlocking System
-- 🏆 Mission Completion Tracking
-- 🎨 Modern Futuristic UI Design
-- 📱 Responsive Game Interface
-- 🌐 Play Directly in Your Browser
+4. **View Levels & Instructions**  
+   The game presents the available maze levels, starting with the first unlocked level, along with clear instructions so you can understand the objective before playing.
 
-## 🛠️ Technologies Used
+5. **Control the Robot**  
+   Use the available directional commands (tap command blocks on mobile or use Arrow keys + Enter on desktop) to move the robot through the maze.
 
-- HTML5
-- CSS3
-- JavaScript
-
-## 🚀 How to Play
-
-1. Open the ROBOTNEX game.
-2. Enter your player name.
-3. Click **Start Game**.
-4. Study the maze and plan your robot's path.
-5. Use directional commands to guide the robot.
-6. Reach the destination to complete the level.
-7. Earn stars and unlock new challenges.
-
-## 🌍 Live Demo
-
-**Play ROBOTNEX:**  
-https://smadhu31.github.io/ROBOTNEX/
-
-## 💻 Installation
-
-1. Clone this repository:
-
-   `git clone https://github.com/smadhu31/ROBOTNEX.git`
-
-2. Open the project folder.
-3. Open `index.html` in your browser.
-
-## 🎯 Project Objective
-
-To create an enjoyable and interactive maze game that combines entertainment with logical thinking and problem-solving skills.
-
-## 👩‍💻 Developer
-
-**Developed by:** S. Madhumitha
-
-**Project Name:** ROBOTNEX – Maze Robot Game
-
-## 📜 License
-
-This project is created for educational and learning purposes.
-
----
-
-### ⭐ If you like ROBOTNEX, don't forget to star this repository!
+6. **Complete Levels & Earn Stars**  
+   Guide the robot to the destination to complete the level. Upon completion, the game displays your earned stars and unlocks the next level.
