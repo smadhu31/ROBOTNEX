@@ -1,0 +1,5 @@
+# Plain HTML site: index.html lives at the repository root.
+# These settings take precedence over the build settings in the Netlify UI.
+[build]
+  publish = "."
+  command = "echo 'No build step required for this static site'"
